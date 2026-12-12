@@ -45,6 +45,41 @@ class RequiredChecks(unittest.TestCase):
         missing = [name for name in required if name not in reported]
         self.assertEqual([], missing, f"No job reports these required checks. Change the ruleset together with the workflow: {missing}")
 
+    def test_the_device_check_of_a_version_fails_when_a_part_fails(self):
+        jobs = yaml.safe_load((WORKFLOWS / "check.yml").read_text(encoding="utf-8"))["jobs"]
+        device, result = jobs["device"], jobs["device-result"]
+        self.assertEqual("Android ${{ matrix.api }} device tests", result["name"])
+        # A ruleset counts a skipped job as passed, and a job is skipped when a job that it needs has failed. So the job must always run.
+        self.assertEqual("always()", result["if"])
+        self.assertEqual("device", result["needs"])
+        self.assertFalse(result["strategy"]["fail-fast"])
+        # Each version of the device tests has its check, and the check counts the parts that the version runs in.
+        self.assertEqual(device["strategy"]["matrix"]["api"], result["strategy"]["matrix"]["api"])
+        parts = len(device["strategy"]["matrix"]["part"])
+        self.assertIn(f"scripts/device_result.sh ${{{{ matrix.api }}}} {parts}", str(result["steps"]))
+        self.assertEqual("read", result["permissions"]["actions"])
+
+    def test_a_workflow_that_calls_the_checks_lets_them_read_the_results_of_the_jobs(self):
+        # A called workflow gets no permission that the calling job does not have, and the run does not start when one is missing.
+        callers = []
+        for path in WORKFLOWS.glob("*.yml"):
+            for name, job in (yaml.safe_load(path.read_text(encoding="utf-8")).get("jobs") or {}).items():
+                if str(job.get("uses", "")).endswith("/check.yml"):
+                    callers.append(f"{path.name}:{name}")
+                    self.assertEqual({"contents": "read", "actions": "read"}, job.get("permissions"), f"{path.name}:{name}")
+        self.assertEqual(["release.yml:check"], callers)
+
+    def test_every_android_version_of_the_checks_runs_every_part_of_the_device_tests(self):
+        device = yaml.safe_load((WORKFLOWS / "check.yml").read_text(encoding="utf-8"))["jobs"]["device"]
+        matrix = device["strategy"]["matrix"]
+        self.assertEqual([29, 33, 36, "37.0"], matrix["api"])
+        self.assertNotIn("exclude", matrix)
+        parts = matrix["part"]
+        self.assertEqual(list(range(1, len(parts) + 1)), parts)
+        # The number of shards that the script is given is the number of parts of the matrix, so that no shard is left out.
+        self.assertIn(f"scripts/run_device_tests.sh ${{{{ matrix.api }}}} {len(parts)} ${{{{ matrix.part }}}}", str(device["steps"]))
+        self.assertIn(f"part ${{{{ matrix.part }}}} of {len(parts)}", device["name"])
+
     def test_the_nightly_run_is_not_a_required_check(self):
         required = REQUIRED.read_text(encoding="utf-8")
         self.assertNotIn("Nightly", required)
