@@ -130,6 +130,7 @@ private fun ShuffleKind.icon() = when (this) {
  * The kinds of music that shuffle when the listener presses Play or taps a song. A kind that is off plays in order and turns shuffle off.
  * The Shuffle button of a list shuffles whatever is set here, and the shuffle button of the player works at any time.
  */
+@UnstableApi
 @Composable
 fun ShufflePage(state: AppState, vm: MainViewModel) {
     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().testTag("shuffle-list"), contentPadding = PaddingValues(bottom = 24.dp)) {
