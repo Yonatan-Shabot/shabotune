@@ -466,6 +466,8 @@
     <string name="settings_data">Data</string>
     <string name="settings_autoplay">Autoplay</string>
     <string name="settings_autoplay_text">Continue with similar music when the queue ends</string>
+    <string name="settings_shuffle">Shuffle</string>
+    <string name="settings_shuffle_text">Choose what shuffles when you press Play or tap a song. What is off plays in order and turns shuffle off. The Shuffle button always shuffles.</string>
     <string name="settings_repeats">Avoid repeats</string>
     <string name="settings_repeats_text_tidal">Tracks played within the time window move to the end when shuffling. They are also left out of similar music and Autoplay.</string>
     <string name="settings_repeats_text">Tracks played within the time window move to the end when shuffling</string>

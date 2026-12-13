@@ -50,9 +50,11 @@ class BackupTest {
         val before = app.settings.state.value
         try {
             app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 2160, visualizer = true, checkUpdates = false, allowAiContent = false,
-                equalizerCustom = listOf(300, -200, 0, 150, 450), equalizerUsesCustom = true) }
+                equalizerCustom = listOf(300, -200, 0, 150, 450), equalizerUsesCustom = true,
+                shufflePlaylists = true, shuffleAlbums = false, shuffleArtists = true, shuffleLiked = false, shuffleDevice = true) }
             val text = BackupManager(app).toJson().toString()
-            app.settings.update { it.copy(autoplay = true, avoidRepeatMinutes = 0, visualizer = false, checkUpdates = true, allowAiContent = true, equalizerCustom = emptyList(), equalizerUsesCustom = false) }
+            app.settings.update { it.copy(autoplay = true, avoidRepeatMinutes = 0, visualizer = false, checkUpdates = true, allowAiContent = true, equalizerCustom = emptyList(), equalizerUsesCustom = false,
+                shufflePlaylists = false, shuffleAlbums = true, shuffleArtists = false, shuffleLiked = true, shuffleDevice = false) }
             BackupManager(app).restore(JSONObject(text))
             val restored = app.settings.state.value
             assertFalse("The choice not to allow AI content is in the backup", restored.allowAiContent)
@@ -62,18 +64,21 @@ class BackupTest {
             assertFalse(restored.checkUpdates)
             assertEquals(listOf(300, -200, 0, 150, 450), restored.equalizerCustom)
             assertTrue(restored.equalizerUsesCustom)
+            assertEquals("The automatic shuffle of each kind is in the backup", listOf(true, false, true, false, true),
+                listOf(restored.shufflePlaylists, restored.shuffleAlbums, restored.shuffleArtists, restored.shuffleLiked, restored.shuffleDevice))
         } finally { app.settings.update { before } }
     }
 
     @Test fun aBackupOfAnEarlierVersionLeavesTheNewerSettingsAsTheyAre() {
         val before = app.settings.state.value
         try {
-            app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 360, checkUpdates = false) }
+            app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 360, checkUpdates = false, shuffleAlbums = true, shuffleDevice = true) }
             BackupManager(app).restore(JSONObject("""{"format":"opentune-backup","version":1,"settings":{"theme":"dark"}}"""))
             val restored = app.settings.state.value
             assertFalse(restored.autoplay)
             assertEquals(6 * 60, restored.avoidRepeatMinutes)
             assertFalse(restored.checkUpdates)
+            assertTrue("An older backup leaves the shuffle settings as they are", restored.shuffleAlbums && restored.shuffleDevice)
         } finally { app.settings.update { before } }
     }
 

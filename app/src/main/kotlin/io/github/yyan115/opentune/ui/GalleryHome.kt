@@ -29,6 +29,7 @@ import io.github.yyan115.opentune.core.CarouselModule
 import io.github.yyan115.opentune.core.PageData
 import io.github.yyan115.opentune.core.Release
 import io.github.yyan115.opentune.core.Track
+import io.github.yyan115.opentune.data.ShuffleKind
 
 @UnstableApi
 @Composable
@@ -108,7 +109,7 @@ fun ListenScreen(state: AppState, vm: MainViewModel, onImport: () -> Unit, onLog
         if (local.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.nav_device), stringResource(R.string.action_view_all), arrow = true, onAction = onDevice) }
             items(local, key = { "device:${it.id}" }) { track -> TrackRow(track, false,
-                { vm.play(state.local, state.local.indexOf(track)) }, { onMenu(track) }) }
+                { vm.playFrom(state.local, state.local.indexOf(track), ShuffleKind.DEVICE) }, { onMenu(track) }) }
         }
         if (hero != null && !state.signedIn && !state.settings.offline) item { Spacer(Modifier.height(16.dp)); ConnectCard(onLogin) }
         if (online && forYou?.page == null && home?.page == null) item(key = "pages-state") {

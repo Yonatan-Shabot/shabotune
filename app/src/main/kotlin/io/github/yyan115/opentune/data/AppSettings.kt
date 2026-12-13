@@ -46,6 +46,16 @@ data class Settings(
     val setupShown: Boolean = false,
     /** The address of the folder that the listener picked for downloads. Empty for the default folder. See [io.github.yyan115.opentune.data.DownloadFolder]. */
     val downloadFolder: String = "",
+    /** Play and a tap on a song shuffle a playlist. Off plays it in order and turns shuffle off. The Shuffle button always shuffles. See [ShuffleKind]. */
+    val shufflePlaylists: Boolean = false,
+    /** The same for an album. */
+    val shuffleAlbums: Boolean = false,
+    /** The same for the top tracks of an artist. */
+    val shuffleArtists: Boolean = false,
+    /** The same for the saved tracks. */
+    val shuffleLiked: Boolean = false,
+    /** The same for the files on the device. */
+    val shuffleDevice: Boolean = false,
 ) {
     /** Turns the download of saved tracks on or off. Turning it on turns the download of played tracks off. */
     fun withDownloadSaved(on: Boolean) = copy(downloadSaved = on, downloadPlayed = downloadPlayed && !on)
@@ -76,7 +86,10 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         welcomeDone = preferences.getBoolean("welcomeDone", false), autoplay = preferences.getBoolean("autoplay", true),
         avoidRepeatMinutes = if (preferences.contains("avoidRepeatMinutes")) preferences.getInt("avoidRepeatMinutes", 0) else io.github.yyan115.opentune.data.RepeatWindow.fromHours(preferences.getInt("avoidRepeatHours", 0)), visualizer = preferences.getBoolean("visualizer", false),
         checkUpdates = preferences.getBoolean("checkUpdates", true), setupPending = preferences.getBoolean("setupPending", false),
-        setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty()).exclusive())
+        setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty(),
+        shufflePlaylists = preferences.getBoolean("shufflePlaylists", false), shuffleAlbums = preferences.getBoolean("shuffleAlbums", false),
+        shuffleArtists = preferences.getBoolean("shuffleArtists", false), shuffleLiked = preferences.getBoolean("shuffleLiked", false),
+        shuffleDevice = preferences.getBoolean("shuffleDevice", false)).exclusive())
     val state = mutable.asStateFlow()
     fun update(transform: (Settings) -> Settings) {
         val previous = mutable.value
@@ -103,7 +116,8 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         "allowAiContent" to allowAiContent, "downloadSaved" to downloadSaved, "downloadPlayed" to downloadPlayed, "scrobble" to scrobble,
         "scrobbleServer" to scrobbleServer, "welcomeDone" to welcomeDone, "autoplay" to autoplay, "avoidRepeatMinutes" to avoidRepeatMinutes,
         "visualizer" to visualizer, "checkUpdates" to checkUpdates, "setupPending" to setupPending, "setupShown" to setupShown,
-        "downloadFolder" to downloadFolder)
+        "downloadFolder" to downloadFolder, "shufflePlaylists" to shufflePlaylists, "shuffleAlbums" to shuffleAlbums, "shuffleArtists" to shuffleArtists,
+        "shuffleLiked" to shuffleLiked, "shuffleDevice" to shuffleDevice)
 }
 
 /** Settings that arrive from storage or a backup may have both automatic downloads on. The download of saved tracks stays. */

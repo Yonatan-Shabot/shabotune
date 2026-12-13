@@ -9,7 +9,7 @@ object ScreenRegistry {
     val rendered = setOf(
         "AddSongsSheet", "AddToPlaylistSheet", "AppDialog", "AppearancePage", "AvoidRepeatsPage", "CreditsSheet", "DebugLogPage", "DetailScreen", "DownloadQueuePage",
         "EqualizerSheet", "LibraryScreen", "LicenceDocumentPage", "LicencesPage", "ListenScreen", "MoveToFolderDialog", "NameDialog", "NewPlaylistDialog",
-        "NormalizationDialog", "NowPlayingScreen", "OnDeviceScreen", "PageScreen", "PermissionsPage", "QueueSheet", "ScrobbleDialog", "SearchScreen", "SettingsScreen", "SetupScreen",
+        "NormalizationDialog", "NowPlayingScreen", "OnDeviceScreen", "PageScreen", "PermissionsPage", "QueueSheet", "ScrobbleDialog", "SearchScreen", "SettingsScreen", "SetupScreen", "ShufflePage",
         "SleepTimerSheet", "SourceDetailsSheet", "StatisticsPage", "TurnOffBitPerfectDialog", "TurnOnBitPerfectDialog", "WelcomeScreen",
     )
 

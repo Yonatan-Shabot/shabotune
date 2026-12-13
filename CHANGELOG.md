@@ -4,6 +4,14 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- Shuffle page in Settings: choose for playlists, albums, artists, saved tracks and files on the device whether Play and a tap on a song shuffle
+
+### Changed
+
+- Play and a tap on a song in those lists turn shuffle off when the list is set to play in order
+
 ## [0.8.3] - 2026-12-13
 
 ### Added

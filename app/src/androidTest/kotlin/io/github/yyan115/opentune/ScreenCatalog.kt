@@ -131,6 +131,8 @@ object ScreenCatalog {
         add(ScreenCase("SetupScreen", "chosen folder") { SetupScreen("content://com.android.externalstorage.documents/tree/primary%3AMusic%2FLossless", {}, {}) })
         add(ScreenCase("WelcomeScreen", "default") { WelcomeScreen({}, {}) })
         add(ScreenCase("AvoidRepeatsPage", "default") { vm -> AvoidRepeatsPage(AppState(settings = Settings(welcomeDone = true)), vm) })
+        add(ScreenCase("ShufflePage", "all off") { vm -> ShufflePage(AppState(settings = Settings(welcomeDone = true)), vm) })
+        add(ScreenCase("ShufflePage", "some on") { vm -> ShufflePage(AppState(settings = Settings(welcomeDone = true, shufflePlaylists = true, shuffleDevice = true)), vm) })
         // The page sits under the top bar of the app. The case gives it the space of the status bar, so that the clock of the emulator does not draw over its first row.
         add(ScreenCase("StatisticsPage", "default") { vm -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.statusBarsPadding()) { StatisticsPage(vm) } })
         add(ScreenCase("LicencesPage", "default") { LicencesPage {} })
