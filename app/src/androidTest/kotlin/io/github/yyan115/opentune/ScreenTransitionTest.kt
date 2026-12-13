@@ -38,13 +38,13 @@ class ScreenTransitionTest {
     private val release = Fixtures.playlist
     private val sequences: List<Sequence<*>> = listOf(
         Sequence("DetailScreen loading to loaded", listOf("loading" to AppState(detail = release, detailLoading = true), "loaded" to AppState(detail = release, detailTracks = songs)),
-            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _ -> }) },
+            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) },
         Sequence("DetailScreen loading to empty", listOf("loading" to AppState(detail = release, detailLoading = true), "empty" to AppState(detail = release)),
-            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _ -> }) },
+            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) },
         Sequence("DetailScreen loading to failed", listOf("loading" to AppState(detail = release, detailLoading = true), "failed" to AppState(detail = release, error = Fixtures.failure)),
-            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _ -> }) },
+            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) },
         Sequence("DetailScreen loaded to everything on the device", listOf("loaded" to AppState(detail = release, detailTracks = songs), "on the device" to AppState(detail = release, detailTracks = Fixtures.tracks(30, onDevice = 30))),
-            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _ -> }) },
+            listOf("Play", "Download all tracks")) { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) },
         Sequence("LibraryScreen loading to loaded", listOf("loading" to AppState(signedIn = true, syncing = true), "loaded" to AppState(signedIn = true, favorites = songs)),
             listOf("Shuffle play", "Download all tracks")) { vm, s -> LibraryScreen(s, vm, {}, {}, {}, 0, {}) },
         Sequence("SearchScreen searching to results", listOf("searching" to AppState(signedIn = true, searchQuery = "number", searching = true),

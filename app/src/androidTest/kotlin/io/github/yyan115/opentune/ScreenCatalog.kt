@@ -47,7 +47,7 @@ object ScreenCatalog {
         addAll(state("loading" to AppState(detail = Fixtures.playlist, detailLoading = true), "loaded" to AppState(detail = Fixtures.playlist, detailTracks = songs),
             "empty" to AppState(detail = Fixtures.playlist), "failed" to AppState(detail = Fixtures.playlist, error = Fixtures.failure),
             "everything on the device" to AppState(detail = Fixtures.playlist, detailTracks = Fixtures.tracks(5, onDevice = 5)), screen = "DetailScreen",
-            content = { vm, s -> DetailScreen(s, vm, { _, _ -> }) }))
+            content = { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) }))
         addAll(state("nothing asked" to AppState(signedIn = true), "results" to AppState(signedIn = true, searchQuery = "number", search = SearchResult(tracks = songs.take(8), albums = Fixtures.albums, artists = Fixtures.albums)),
             "no result" to AppState(signedIn = true, searchQuery = "zzzz"), "searching" to AppState(signedIn = true, searchQuery = "number", searching = true),
             "failed" to AppState(signedIn = true, searchQuery = "number", searchError = Fixtures.failure), "signed out" to AppState(), screen = "SearchScreen",

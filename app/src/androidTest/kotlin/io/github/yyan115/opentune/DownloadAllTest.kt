@@ -117,7 +117,7 @@ class DownloadAllTest {
         val model = ViewModelProvider(compose.activity)[MainViewModel::class.java]
         val release = Release("tidal-playlist", "Pop hits", "TIDAL", null, type = io.github.yyan115.opentune.core.ReleaseType.PLAYLIST)
         val state = mutableStateOf(AppState(detail = release, detailTracks = emptyList(), detailLoading = true))
-        compose.setContent { OpenTuneTheme("dark") { DetailScreen(state.value, model, onMenu = { _, _ -> }) } }
+        compose.setContent { OpenTuneTheme("dark") { DetailScreen(state.value, model, onMenu = { _, _, _ -> }) } }
         compose.waitForIdle()
         compose.onNodeWithTag("download-all").assertExists().assertIsNotEnabled().assertIsDisplayed()
         val loading = compose.onNodeWithTag("download-all").fetchSemanticsNode().boundsInRoot
@@ -132,7 +132,7 @@ class DownloadAllTest {
     @Test fun theButtonStaysAndIsDisabledWhenEverySongIsOnTheDevice() {
         val model = ViewModelProvider(compose.activity)[MainViewModel::class.java]
         val state = mutableStateOf(AppState(detail = Release("tidal-playlist", "Pop hits", "TIDAL", null, type = io.github.yyan115.opentune.core.ReleaseType.PLAYLIST), detailTracks = songs(3, onDevice = 3)))
-        compose.setContent { OpenTuneTheme("dark") { DetailScreen(state.value, model, onMenu = { _, _ -> }) } }
+        compose.setContent { OpenTuneTheme("dark") { DetailScreen(state.value, model, onMenu = { _, _, _ -> }) } }
         compose.onNodeWithTag("download-all").assertExists().assertIsNotEnabled()
     }
 }

@@ -6,6 +6,7 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- Search in a playlist: a field above the songs finds a song by title, artist or album
 - Covers in playlists: a setting that shows the album cover of each song in place of its number
 
 ## [0.8.3] - 2026-12-13
