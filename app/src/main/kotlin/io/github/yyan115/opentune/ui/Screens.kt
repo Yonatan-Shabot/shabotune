@@ -360,7 +360,9 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (Track, Int) -> Uni
         if (state.detailLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(24.dp)) }
         state.error?.let { item { ErrorCard(it) { vm.open(release) } } }
         itemsIndexed(state.detailTracks, key = { index, track -> "$index:${track.id}" }) { index, track -> TrackRow(track, state.playback.track?.id == track.id,
-            { vm.play(state.detailTracks, index, release.title) }, { onMenu(track, index) }, index) }
+            { vm.play(state.detailTracks, index, release.title) }, { onMenu(track, index) },
+            // The number of a row gives way to the cover. The position in the list stays what play, the menu and the edits use.
+            index.takeUnless { state.settings.coversInPlaylists && release.type != ReleaseType.ALBUM }) }
         if (!state.detailLoading && state.detailTracks.isEmpty() && state.error == null) item { EmptyState(OpenTuneIcons.PlaylistPlay, stringResource(R.string.detail_no_tracks), stringResource(R.string.detail_no_tracks_text)) }
         if (state.detailAlbums.isNotEmpty()) item { SectionTitle(stringResource(R.string.label_albums)) }
         items(state.detailAlbums, key = Release::id) { ReleaseRow(it) { vm.open(it) } }
@@ -427,6 +429,7 @@ fun SettingsScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onOp
         item { SectionTitle(stringResource(R.string.settings_general)) }
         item { SettingRow(OpenTuneIcons.Contrast, stringResource(R.string.settings_theme), stringResource(if (settings.theme == SYSTEM_THEME) R.string.theme_system else themeFor(settings.theme, false).nameRes), { onOpenPage(SettingsPage.Appearance) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
         if (hasOptionalPermissions()) item { SettingRow(OpenTuneIcons.Lock, stringResource(R.string.setup_title), stringResource(R.string.settings_permissions_text), onClick = { onOpenPage(SettingsPage.Permissions) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
+        item { SwitchRow(OpenTuneIcons.Album, stringResource(R.string.settings_covers), settings.coversInPlaylists, { value -> vm.settings { it.copy(coversInPlaylists = value) } }, stringResource(R.string.settings_covers_text)) }
         item { SwitchRow(OpenTuneIcons.Refresh, stringResource(R.string.settings_updates), settings.checkUpdates, { value -> vm.settings { it.copy(checkUpdates = value) } }, stringResource(R.string.settings_updates_text)) }
         item { SectionTitle(stringResource(R.string.settings_data)) }
         item { SettingRow(OpenTuneIcons.LibraryMusic, stringResource(R.string.stats_title), onClick = { onOpenPage(SettingsPage.Statistics) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }

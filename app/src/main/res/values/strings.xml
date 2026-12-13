@@ -470,6 +470,8 @@
     <string name="settings_repeats_text_tidal">Tracks played within the time window move to the end when shuffling. They are also left out of similar music and Autoplay.</string>
     <string name="settings_repeats_text">Tracks played within the time window move to the end when shuffling</string>
     <string name="settings_mobile_downloads">Download over mobile data</string>
+    <string name="settings_covers">Covers in playlists</string>
+    <string name="settings_covers_text">Shows the album cover of each song in place of its number</string>
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_text">Checks for a new version when the app opens</string>
     <string name="update_title">Update available</string>

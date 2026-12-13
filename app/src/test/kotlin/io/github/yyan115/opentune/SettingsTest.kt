@@ -12,6 +12,10 @@ class SettingsTest {
         assertEquals(SYSTEM_THEME, Settings().theme)
     }
 
+    @Test fun playlistsKeepTheirNumbersUntilTheCoversAreTurnedOn() {
+        assertFalse(Settings().coversInPlaylists)
+    }
+
     @Test fun turningOnTheDownloadOfSavedTracksTurnsOffTheDownloadOfPlayedTracks() {
         val played = Settings().withDownloadPlayed(true)
         assertTrue(played.downloadPlayed); assertFalse(played.downloadSaved)
