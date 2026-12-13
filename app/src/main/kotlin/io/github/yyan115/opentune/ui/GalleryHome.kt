@@ -34,7 +34,8 @@ import io.github.yyan115.opentune.core.Track
 @Composable
 fun ListenScreen(state: AppState, vm: MainViewModel, onImport: () -> Unit, onLogin: () -> Unit,
     onLibrary: (Int) -> Unit, onDevice: () -> Unit, onMenu: (Track) -> Unit, onPlayer: () -> Unit) {
-    fun available(track: Track) = track.onDevice || state.local.any { it.id == track.id }
+    val copies = rememberOfflineCopies(state)
+    fun available(track: Track) = track.onDevice || state.local.any { it.id == track.id } || copies.covers(track)
     val recent = if (state.settings.offline) state.recent.filter(::available) else state.recent
     val current = state.playingTrack?.takeIf { !state.settings.offline || available(it) }
     // The card continues with the last track that may play. A track that TIDAL marks as AI-generated is passed over while AI content is not allowed.

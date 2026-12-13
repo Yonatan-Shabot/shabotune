@@ -241,4 +241,38 @@ class LocalCopyTest {
         assertEquals(a, LocalCopy.find(tidal, listOf(b, a)))
         assertEquals(a, LocalCopy.find(tidal, listOf(a, b)))
     }
+
+    // The index that a long list uses.
+
+    @Test fun oneIndexFindsTheCopiesOfManyTracks() {
+        val halo = file("halo")
+        val ladies = file("ladies", title = "Single Ladies (Put a Ring on It)", album = "I Am... Sasha Fierce - Deluxe Edition")
+        val index = LocalCopy.index(listOf(halo, ladies, file("other", title = "Irreplaceable", album = "B'Day")))
+        assertEquals(halo, index.find(tidal))
+        assertEquals(ladies, index.find(Track("2", "Single Ladies", "Beyoncé", "I Am... Sasha Fierce")))
+        assertNull(index.find(Track("3", "Halo", "Beyoncé", "Another Album")))
+        assertNull(index.find(Track("4", "Halo", "Someone Else", "I Am... Sasha Fierce")))
+    }
+
+    @Test fun theIndexChoosesAsFindDoes() {
+        val far = file("far", durationMs = 300_000, addedAt = 1)
+        val close = file("close", durationMs = 262_000, addedAt = 2)
+        val index = LocalCopy.index(listOf(far, close))
+        assertEquals(close, index.find(tidal))
+        assertEquals(LocalCopy.find(tidal, listOf(far, close)), index.find(tidal))
+    }
+
+    @Test fun theIndexFindsNothingForATrackWithoutATitleOrAnAlbum() {
+        val index = LocalCopy.index(listOf(file("blank", title = "", album = "")))
+        assertNull(index.find(tidal.copy(title = "", album = "")))
+        assertNull(index.find(tidal.copy(album = "")))
+        assertNull(index.find(tidal.copy(title = "")))
+    }
+
+    @Test fun anIndexOfDownloadsOrOfNothingIsEmpty() {
+        assertTrue(LocalCopy.index(emptyList()).isEmpty)
+        assertTrue(LocalCopy.index(listOf(Track("999", "Halo", "Beyoncé", "I Am... Sasha Fierce", localUri = "content://downloads/999"))).isEmpty)
+        assertTrue(LocalCopy.index(listOf(file("gone", localUri = null))).isEmpty)
+        assertFalse(LocalCopy.index(listOf(file("halo"))).isEmpty)
+    }
 }

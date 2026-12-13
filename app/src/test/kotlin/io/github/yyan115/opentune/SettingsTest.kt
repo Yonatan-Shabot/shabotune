@@ -14,6 +14,14 @@ class SettingsTest {
 
     @Test fun anUnavailableSongIsSkippedUntilTheListenerAllowsTheirOwnFiles() {
         assertFalse(Settings().localFallback)
+        assertFalse(Settings().localFallbackOffline)
+        assertFalse(Settings().ownFilesOffline)
+    }
+
+    @Test fun ownFilesStandInWhileOfflineOnlyWithBothSwitchesOn() {
+        assertTrue(Settings(localFallback = true, localFallbackOffline = true).ownFilesOffline)
+        assertFalse("The offline switch alone does nothing", Settings(localFallback = false, localFallbackOffline = true).ownFilesOffline)
+        assertFalse("The main switch alone leaves offline as it was", Settings(localFallback = true, localFallbackOffline = false).ownFilesOffline)
     }
 
     @Test fun turningOnTheDownloadOfSavedTracksTurnsOffTheDownloadOfPlayedTracks() {

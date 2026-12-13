@@ -196,6 +196,7 @@ fun LibraryScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onNew
     var sort by rememberSaveable { mutableStateOf(LibrarySort.Recent) }
     var text by rememberSaveable { mutableStateOf("") }
     var sortMenu by remember { mutableStateOf(false) }
+    val copies = rememberOfflineCopies(state)
     val pages: PagesViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val entries by pages.state.collectAsStateWithLifecycle()
     val libraryTabs = listOf(R.string.label_tracks, R.string.label_albums, R.string.label_artists, R.string.label_playlists, R.string.library_mixes).map { stringResource(it) }
@@ -256,7 +257,7 @@ fun LibraryScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onNew
         }
         when (filter) {
             0 -> {
-                val all = if (state.settings.offline) state.favorites.filter(Track::onDevice) else state.favorites
+                val all = if (state.settings.offline) state.favorites.filter { it.onDevice || copies.covers(it) } else state.favorites
                 val tracks = all.filter { matches(it.title, it.artist, it.album) }.ordered({ it.title }, { it.artist })
                 // Download fetches the songs of the list that are not on the device, so a search narrows it. A download of more than ten songs asks first.
                 item(key = "saved-actions") { TrackListTitle(tracks.size, onShuffle = { vm.playTracks(tracks, shuffle = true, source = savedTracks) }) {
@@ -415,6 +416,9 @@ fun SettingsScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onOp
             item { SwitchRow(OpenTuneIcons.Radio, stringResource(R.string.settings_autoplay), settings.autoplay, { value -> vm.settings { it.copy(autoplay = value) } }, stringResource(R.string.settings_autoplay_text)) }
             item { SwitchRow(OpenTuneIcons.AiTag, stringResource(R.string.settings_allow_ai), settings.allowAiContent, { value -> vm.settings { it.copy(allowAiContent = value) } }) }
             item { SwitchRow(OpenTuneIcons.AudioFile, stringResource(R.string.settings_local_fallback), settings.localFallback, { value -> vm.settings { it.copy(localFallback = value) } }, stringResource(R.string.settings_local_fallback_text)) }
+            // The offline switch depends on the one above it, so it stays greyed out while that one is off.
+            item { SwitchRow(OpenTuneIcons.CloudOff, stringResource(R.string.settings_local_fallback_offline), settings.localFallbackOffline, { value -> vm.settings { it.copy(localFallbackOffline = value) } },
+                stringResource(R.string.settings_local_fallback_offline_text), enabled = settings.localFallback) }
             item { SettingRow(OpenTuneIcons.GraphicEq, stringResource(R.string.normalization_title), stringResource(when (settings.normalization) { "track" -> R.string.normalization_track; "album" -> R.string.normalization_album; else -> R.string.settings_off }), { if (settings.usesBitPerfect()) blockedByBitPerfect = ChangesAudio.NORMALIZATION else normalization = true }, unavailable = if (settings.usesBitPerfect()) stringResource(R.string.bitperfect_incompatible) else null) }
             item { SwitchRow(OpenTuneIcons.CloudOff, stringResource(R.string.status_offline), settings.offline, { value -> vm.settings { it.copy(offline = value) } }) }
             item { SwitchRow(OpenTuneIcons.SignalCellularAlt, stringResource(R.string.settings_mobile_downloads), !settings.downloadOnWifi, { value ->

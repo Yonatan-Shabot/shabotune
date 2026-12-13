@@ -385,14 +385,16 @@ fun SettingRow(icon: ImageVector, title: String, subtitle: String? = null, onCli
 
 /** A setting that is switched on or off. The whole row responds to a tap, not only the switch. */
 @Composable
-fun SwitchRow(icon: ImageVector, title: String, checked: Boolean, onChange: (Boolean) -> Unit, subtitle: String? = null) {
-    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+fun SwitchRow(icon: ImageVector, title: String, checked: Boolean, onChange: (Boolean) -> Unit, subtitle: String? = null, enabled: Boolean = true) {
+    // A switch that depends on another one is greyed out and cannot be changed while that one is off, at the strength Material gives a disabled control.
+    Row(Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange).alpha(if (enabled) 1f else .38f)
+        .padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = .8f))
         Column(Modifier.weight(1f).padding(horizontal = 18.dp)) {
             Text(title, style = MaterialTheme.typography.bodyMedium)
             if (subtitle != null) Text(subtitle, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked, null)
+        Switch(checked, null, enabled = enabled)
     }
 }
 

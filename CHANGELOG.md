@@ -8,6 +8,7 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 
 - Play your own files: a song that TIDAL cannot play in your country plays from a file on the device with the same title, artist and album
 - LOCAL mark on the source label of the player while such a file plays
+- Also when offline: while offline, a song without a download plays from your own file of it, and offline playlists, saved tracks and Home show it
 
 ## [0.8.3] - 2026-12-13
 

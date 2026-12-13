@@ -73,8 +73,15 @@ class AudioSources(private val app: OpenTuneApp) {
             note(DebugLog.Category.AUDIO, "the downloaded file of ${DebugLog.SONG} is gone, so it streams")
             app.library.removeLocal(saved.id)
         }
-        if (app.settings.state.value.offline) throw ServiceException(0, "This track is not available offline. Download it first.", Problem.NOT_AVAILABLE_OFFLINE)
         val settings = app.settings.state.value
+        if (settings.offline) {
+            // TIDAL cannot be asked while offline, so any song without a download may play from the listener's own file, when they allow it.
+            if (settings.ownFilesOffline && !saved.isFile) LocalCopy.find(saved, app.library.localTracks())?.let { file ->
+                note(DebugLog.Category.AUDIO, "${DebugLog.SONG} has no download and the app is offline, so a file of the device with its title, artist and album plays in its place")
+                return localCopy(track, file)
+            }
+            throw ServiceException(0, "This track is not available offline. Download it first.", Problem.NOT_AVAILABLE_OFFLINE)
+        }
         val wifi = wifi()
         val wanted = if (wifi) settings.quality else settings.mobileQuality
         val stream = try { app.tidal.stream(track.id, wanted) } catch (error: ServiceException) {

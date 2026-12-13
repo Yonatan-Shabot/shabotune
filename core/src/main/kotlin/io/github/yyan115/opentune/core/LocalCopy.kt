@@ -32,9 +32,28 @@ object LocalCopy {
      * The file among [files] that is a copy of [track], or null. Its title, artist and album have to match. Of several copies, the one whose length is
      * closest to the track plays, and then the one that was added first. Only files that the listener added are copies, and downloads are not.
      */
-    fun find(track: Track, files: List<Track>): Track? = files.asSequence()
-        .filter { it.isFile && it.onDevice && matches(track, it) }
-        .minWithOrNull(compareBy<Track>({ distance(track, it) }, { it.addedAt }, { it.id }))
+    fun find(track: Track, files: List<Track>): Track? = index(files).find(track)
+
+    /** The files of the listener sorted by title and album, so that a long list of tracks can look for copies without comparing each pair. */
+    fun index(files: List<Track>): Index = Index(files)
+
+    /** The copies among some files, looked up by the title and the album of a track. See [find]. */
+    class Index internal constructor(files: List<Track>) {
+        private val byName: Map<String, List<Track>> = files.filter { it.isFile && it.onDevice }.groupBy { key(it) }
+
+        /** Whether there are no files that could be a copy. */
+        val isEmpty: Boolean get() = byName.isEmpty()
+
+        /** The copy of [track], as [LocalCopy.find] chooses it, or null. */
+        fun find(track: Track): Track? {
+            if (name(track.title).isEmpty() || name(track.album).isEmpty()) return null
+            return byName[key(track)].orEmpty().asSequence()
+                .filter { sameArtist(track.artist, it.artist) }
+                .minWithOrNull(compareBy<Track>({ distance(track, it) }, { it.addedAt }, { it.id }))
+        }
+
+        private fun key(track: Track) = name(track.title) + "\n" + name(track.album)
+    }
 
     /** Whether [file] has the title, the artist and the album of [track], once case, accents, punctuation and the words of a version are left out. */
     fun matches(track: Track, file: Track): Boolean {

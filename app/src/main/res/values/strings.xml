@@ -342,7 +342,7 @@
     <string name="source_origin_stream">TIDAL</string>
     <string name="source_origin_download">Downloaded</string>
     <string name="source_origin_file">Local file</string>
-    <string name="source_origin_local_copy">Your file, as TIDAL cannot play this song</string>
+    <string name="source_origin_local_copy">Your file, in place of the TIDAL song</string>
     <string name="source_local_copy">LOCAL</string>
     <string name="source_bitrate">Bitrate</string>
     <string name="unit_kbps">%1$s kbps</string>
@@ -425,6 +425,8 @@
     <string name="settings_allow_ai">Allow AI content</string>
     <string name="settings_local_fallback">Play your own files</string>
     <string name="settings_local_fallback_text">A song that TIDAL cannot play, such as one not offered in your country, plays from a file on this device with the same title, artist and album</string>
+    <string name="settings_local_fallback_offline">Also when offline</string>
+    <string name="settings_local_fallback_offline_text">While offline, any song without a download plays from your file of it, and offline lists show it</string>
     <string name="settings_bitperfect_text">Sends audio to a USB DAC without resampling. Requires Android 14 or later.</string>
     <string name="settings_general">General</string>
     <string name="settings_theme">Theme</string>

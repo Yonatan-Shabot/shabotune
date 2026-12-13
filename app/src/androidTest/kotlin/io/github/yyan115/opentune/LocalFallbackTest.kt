@@ -7,6 +7,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.media3.common.util.UnstableApi
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.yyan115.opentune.core.JsonCodec
+import io.github.yyan115.opentune.core.Release
+import io.github.yyan115.opentune.core.ReleaseType
 import io.github.yyan115.opentune.core.Track
 import io.github.yyan115.opentune.ui.MainViewModel
 import org.junit.After
@@ -43,7 +46,7 @@ class LocalFallbackTest {
     private lateinit var after: Track
 
     @Before fun prepare() {
-        screen.runOnIdle { model.clearQueue(); model.settings { it.copy(offline = false, welcomeDone = true, theme = "dark", visualizer = false, localFallback = false) } }
+        screen.runOnIdle { model.clearQueue(); model.settings { it.copy(offline = false, welcomeDone = true, theme = "dark", visualizer = false, localFallback = false, localFallbackOffline = false) } }
         fake.unavailable += blocked.id
         val file = File(app.filesDir, "local-fallback-test.flac")
         InstrumentationRegistry.getInstrumentation().context.assets.open("night-walk.flac").use { input -> file.outputStream().use(input::copyTo) }
@@ -55,7 +58,45 @@ class LocalFallbackTest {
     }
 
     @After fun clean() {
-        screen.runOnIdle { model.stopPlayback(); model.settings { it.copy(localFallback = false) } }
+        screen.runOnIdle { model.stopPlayback(); model.closeAll(); model.settings { it.copy(localFallback = false, localFallbackOffline = false, offline = false) } }
+        app.library.clearCache(fake.userId)
+    }
+
+    // While offline, TIDAL cannot be asked, so any song without a download may play from the listener's own file.
+
+    @Test fun offlineTheOwnFilePlaysWhenBothSwitchesAreOn() {
+        screen.runOnIdle { model.settings { it.copy(localFallback = true, localFallbackOffline = true, offline = true) }; model.play(listOf(blocked)) }
+        screen.waitUntil(25_000) { model.state.value.playback.playing || model.state.value.playback.error != null }
+        assertNull(model.state.value.playback.error)
+        assertTrue("The file plays offline", model.state.value.playback.playing)
+        assertFalse("TIDAL is not asked while offline", streamAsked(blocked.id))
+        assertTrue("The source is marked as local: ${model.state.value.playback.quality}", model.state.value.playback.quality.startsWith("LOCAL · FLAC"))
+    }
+
+    @Test fun offlineWithoutTheOfflineSwitchTheSongStillCannotPlay() {
+        screen.runOnIdle { model.settings { it.copy(localFallback = true, localFallbackOffline = false, offline = true) }; model.play(listOf(blocked)) }
+        screen.waitUntil(25_000) { model.state.value.playback.error != null }
+        assertFalse(model.state.value.playback.playing)
+        assertFalse(app.sources.quality(blocked.id).orEmpty().startsWith("LOCAL"))
+    }
+
+    @Test fun theOfflineSwitchDoesNothingWithoutTheMainOne() {
+        screen.runOnIdle { model.settings { it.copy(localFallback = false, localFallbackOffline = true, offline = true) }; model.play(listOf(blocked)) }
+        screen.waitUntil(25_000) { model.state.value.playback.error != null }
+        assertFalse(model.state.value.playback.playing)
+    }
+
+    @Test fun anOfflinePlaylistShowsASongThatHasAFileOfTheListener() {
+        val stranger = blocked.copy(id = "77004", title = "A Song Without A File")
+        app.library.cache(app.tidal.accountId, "release:PLAYLIST:offline-list", JsonCodec.encodeTracks(listOf(stranger, blocked)))
+        val playlist = Release("offline-list", "Offline list", "Me", null, type = ReleaseType.PLAYLIST)
+        screen.runOnIdle { model.settings { it.copy(localFallback = true, localFallbackOffline = true, offline = true) }; model.open(playlist) }
+        screen.waitUntil(10_000) { model.state.value.detail?.id == playlist.id && !model.state.value.detailLoading }
+        assertEquals("Only the song with a file is listed, in the place it has", listOf(blocked.id), model.state.value.detailTracks.map(Track::id))
+        // Without the offline switch, the playlist lists only downloads, as before.
+        screen.runOnIdle { model.closeAll(); model.settings { it.copy(localFallbackOffline = false) }; model.open(playlist) }
+        screen.waitUntil(10_000) { model.state.value.detail?.id == playlist.id && !model.state.value.detailLoading }
+        assertTrue(model.state.value.detailTracks.isEmpty())
     }
 
     private fun streamAsked(id: String) = fake.log.any { it.startsWith("GET tracks/$id/playbackinfopostpaywall") }
