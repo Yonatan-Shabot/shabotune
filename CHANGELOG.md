@@ -13,10 +13,6 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 
 - Play and a tap on a song in those lists turn shuffle off when the list is set to play in order
 
-### Fixed
-
-- Turning shuffle off after a list started shuffled continues after the song that plays in that list, and not from the first song
-
 ## [0.8.3] - 2026-12-13
 
 ### Added
