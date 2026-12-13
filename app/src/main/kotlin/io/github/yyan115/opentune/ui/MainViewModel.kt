@@ -510,7 +510,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // With shuffle on, the chosen track plays first and every other track is still to come, so that all of them take part.
         val queue = if (shuffled) listOf(tracks[start]) + tracks.filterIndexed { position, _ -> position != start } else tracks
         player.setMediaItems(queue.map(app.sources::unresolved), if (shuffled) 0 else start, 0)
-        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id)
+        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id, tracks.map { it.id })
         player.prepare(); player.play()
     }
 
@@ -518,12 +518,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Shuffles the new queue once the player holds it. The service resolves the tracks before it applies a new queue, so a command that is sent
      * right after the queue would shuffle the previous queue, and the new one would play in its original order.
      */
-    private fun reshuffleOnceApplied(player: Player, size: Int, firstId: String) {
+    private fun reshuffleOnceApplied(player: Player, size: Int, firstId: String, listOrder: List<String>) {
         val listener = object : Player.Listener {
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 if (player.mediaItemCount != size || player.getMediaItemAt(0).mediaId != firstId) return
                 player.removeListener(this)
-                (player as? MediaController)?.sendCustomCommand(PlaybackCommands.Reshuffle, android.os.Bundle.EMPTY)
+                (player as? MediaController)?.sendCustomCommand(PlaybackCommands.Reshuffle, android.os.Bundle().apply { putStringArrayList(PlaybackCommands.ARG_ORDER, ArrayList(listOrder)) })
             }
         }
         player.addListener(listener)

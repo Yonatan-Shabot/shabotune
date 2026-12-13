@@ -128,4 +128,15 @@ class AutoShuffleTest {
         assertEquals("The song that plays stays first", songs.first().id, ids().first())
         assertEquals("No song is lost", songs.map(Track::id).toSet(), ids().toSet())
     }
+
+    @Test fun turningShuffleOffAfterATapContinuesAfterThatSongInTheList() {
+        settingOn(ShuffleKind.PLAYLIST)
+        compose.runOnIdle { model.playFrom(songs, 4, ShuffleKind.PLAYLIST) }
+        val tapped = songs.map(Track::id).let { it.filterIndexed { place, _ -> place != 4 } }
+        compose.waitUntil(10_000) { shuffleOn() && ids().size == songs.size && ids().drop(1) != tapped }
+        compose.runOnIdle { model.toggleShuffle() }
+        compose.waitUntil(10_000) { !shuffleOn() && ids() == songs.map(Track::id) }
+        assertEquals("The song that plays stays where it is in the list, so the next one is the song after it", songs[4].id, ids()[4])
+        assertEquals("The song after it in the list is next", songs[5].id, ids()[5])
+    }
 }

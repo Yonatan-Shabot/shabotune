@@ -64,6 +64,8 @@ object PlaybackCommands {
     val SleepTimer = SessionCommand("opentune.sleep", Bundle.EMPTY)
     /** Shuffles the tracks after the current one, as when shuffle is turned on. Sent after a new queue was set while shuffle is on. */
     val Reshuffle = SessionCommand("opentune.reshuffle", Bundle.EMPTY)
+    /** The media ids of a new queue in the order of its list, sent with [Reshuffle] so that turning shuffle off continues from the place of the song in that list. */
+    const val ARG_ORDER = "order"
     const val ARG_MINUTES = "minutes"
     const val ARG_END_OF_TRACK = "endOfTrack"
     const val EXTRA_ENDS_AT = "sleepEndsAt"
@@ -261,7 +263,7 @@ class PlaybackService : MediaLibraryService() {
             override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
                 when (customCommand.customAction) {
                     PlaybackCommands.SleepTimer.customAction -> setSleepTimer(args.getInt(PlaybackCommands.ARG_MINUTES, 0), args.getBoolean(PlaybackCommands.ARG_END_OF_TRACK, false))
-                    PlaybackCommands.Reshuffle.customAction -> shuffleUpcoming()
+                    PlaybackCommands.Reshuffle.customAction -> shuffleUpcoming(args.getStringArrayList(PlaybackCommands.ARG_ORDER))
                     else -> return Futures.immediateFuture(SessionResult(androidx.media3.session.SessionError.ERROR_NOT_SUPPORTED))
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -322,10 +324,17 @@ class PlaybackService : MediaLibraryService() {
     /**
      * Puts the tracks after the current one in random order. The tracks before it and the current one stay where they are,
      * and so do the tracks that the listener added by hand, which play first in the order of adding.
+     * [listOrder] is the order of the list that the queue came from, when the queue was rearranged to start at a chosen song.
+     * Turning shuffle off then continues after that song in the list, and not from the first song.
      */
-    private fun shuffleUpcoming() {
+    private fun shuffleUpcoming(listOrder: List<String>? = null) {
         val count = player.mediaItemCount
-        orderBeforeShuffle = (0 until count).map(player::getMediaItemAt)
+        val queue = (0 until count).map(player::getMediaItemAt)
+        orderBeforeShuffle = if (listOrder.isNullOrEmpty()) queue else {
+            val places = HashMap<String, ArrayDeque<Int>>()
+            listOrder.forEachIndexed { place, id -> places.getOrPut(id) { ArrayDeque() }.addLast(place) }
+            queue.mapIndexed { index, item -> Pair(item, places[item.mediaId]?.removeFirstOrNull() ?: (listOrder.size + index)) }.sortedBy { it.second }.map { it.first }
+        }
         val first = player.currentMediaItemIndex + 1 + player.leadingManual()
         if (count - first < 2) return
         val minutes = app.settings.state.value.avoidRepeatMinutes
