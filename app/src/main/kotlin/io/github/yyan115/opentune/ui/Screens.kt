@@ -333,10 +333,15 @@ fun LibraryScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onNew
 
 @UnstableApi
 @Composable
-fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (Track, Int) -> Unit, onAddSongs: () -> Unit = {}) {
+fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (track: Track, position: Int, canMove: Boolean) -> Unit, onAddSongs: () -> Unit = {}) {
     val release = state.detail ?: return
     val largeText = LocalDensity.current.fontScale > 1.3f
     val editable = vm.canEdit(release)
+    // The screen is forgotten when the playlist closes, so the next visit starts without a query.
+    var query by rememberSaveable { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val searching = query.isNotBlank()
+    val shown = remember(state.detailTracks, query) { io.github.yyan115.opentune.data.TrackSearch.filter(state.detailTracks, query) }
     LazyColumn(Modifier.fillMaxSize().testTag("detail-list"), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val size = if (largeText) 120.dp else 248.dp
@@ -359,8 +364,19 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (Track, Int) -> Uni
         } }
         if (state.detailLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(24.dp)) }
         state.error?.let { item { ErrorCard(it) { vm.open(release) } } }
-        itemsIndexed(state.detailTracks, key = { index, track -> "$index:${track.id}" }) { index, track -> TrackRow(track, state.playback.track?.id == track.id,
-            { vm.play(state.detailTracks, index, release.title) }, { onMenu(track, index) }, index) }
+        if (state.detailTracks.isNotEmpty()) item(key = "playlist-search") {
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp).testTag("playlist-search"), singleLine = true,
+                placeholder = { Text(stringResource(R.string.library_filter)) }, leadingIcon = { Icon(OpenTuneIcons.Search, null, Modifier.size(18.dp)) }, shape = MaterialTheme.shapes.large,
+                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(OpenTuneIcons.Close, stringResource(R.string.library_filter_clear), Modifier.size(18.dp)) } },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }))
+        }
+        // A row keeps its position in the whole playlist, which is what play, the menu and the edits use. A song starts the whole playlist, not only the matches.
+        // The order of a playlist is not changed from a list that hides some of its songs.
+        items(shown, key = { (position, track) -> "$position:${track.id}" }) { (position, track) -> TrackRow(track, state.playback.track?.id == track.id,
+            { vm.play(state.detailTracks, position, release.title) }, { onMenu(track, position, !searching) }, position) }
+        if (searching && shown.isEmpty()) item(key = "playlist-search-empty") {
+            Text(stringResource(R.string.detail_search_empty), Modifier.padding(horizontal = 24.dp, vertical = 16.dp).testTag("playlist-search-empty"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (!state.detailLoading && state.detailTracks.isEmpty() && state.error == null) item { EmptyState(OpenTuneIcons.PlaylistPlay, stringResource(R.string.detail_no_tracks), stringResource(R.string.detail_no_tracks_text)) }
         if (state.detailAlbums.isNotEmpty()) item { SectionTitle(stringResource(R.string.label_albums)) }
         items(state.detailAlbums, key = Release::id) { ReleaseRow(it) { vm.open(it) } }

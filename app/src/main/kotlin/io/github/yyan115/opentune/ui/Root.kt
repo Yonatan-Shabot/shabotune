@@ -70,6 +70,8 @@ fun OpenTuneRoot(vm: MainViewModel, state: AppState, initialDestination: Destina
     var newPlaylistTrack by remember { mutableStateOf<Track?>(null) }
     var playlistTitle by remember { mutableStateOf("") }
     var playlistPosition by remember { mutableStateOf<Int?>(null) }
+    // Whether the song of the open menu may move up or down. It may not while a search hides some songs of the playlist.
+    var playlistCanMove by remember { mutableStateOf(true) }
     var editPlaylist by remember { mutableStateOf(false) }
     var deletePlaylist by remember { mutableStateOf(false) }
     var removeTrack by remember { mutableStateOf<Track?>(null) }
@@ -227,7 +229,7 @@ fun OpenTuneRoot(vm: MainViewModel, state: AppState, initialDestination: Destina
                         null -> SettingsScreen(state, vm, openLogin) { settingsPage = it.name }
                     }
                     state.routes.isNotEmpty() -> PageScreen(state.routes.last(), state, vm, pagesVm, openTrackMenu)
-                    state.detail != null -> DetailScreen(state, vm, { track, index -> trackMenu = track; playlistPosition = index }, onAddSongs = { addSongs = true })
+                    state.detail != null -> DetailScreen(state, vm, { track, index, canMove -> trackMenu = track; playlistPosition = index; playlistCanMove = canMove }, onAddSongs = { addSongs = true })
                     destination == Destination.Home -> ListenScreen(state, vm, importAudio, openLogin, { filter -> libraryFilter = filter; destinationName = Destination.Library.name },
                         { destinationName = Destination.Device.name }, openTrackMenu, { nowPlaying = true })
                     destination == Destination.Search -> SearchScreen(state, vm, openLogin, openTrackMenu)
@@ -279,8 +281,8 @@ fun OpenTuneRoot(vm: MainViewModel, state: AppState, initialDestination: Destina
                 SettingRow(OpenTuneIcons.PlaylistAdd, stringResource(R.string.playlist_add), onClick = { addToPlaylist = track; trackMenu = null })
                 state.detail?.takeIf { vm.canEdit(it) }?.let { release ->
                     playlistPosition?.let { position ->
-                        if (position > 0) SettingRow(OpenTuneIcons.ArrowUpward, stringResource(R.string.track_move_up), onClick = { vm.moveInPlaylist(release, position, -1); trackMenu = null; playlistPosition = null })
-                        if (position < state.detailTracks.lastIndex) SettingRow(OpenTuneIcons.KeyboardArrowDown, stringResource(R.string.track_move_down), onClick = { vm.moveInPlaylist(release, position, 1); trackMenu = null; playlistPosition = null })
+                        if (playlistCanMove && position > 0) SettingRow(OpenTuneIcons.ArrowUpward, stringResource(R.string.track_move_up), onClick = { vm.moveInPlaylist(release, position, -1); trackMenu = null; playlistPosition = null })
+                        if (playlistCanMove && position < state.detailTracks.lastIndex) SettingRow(OpenTuneIcons.KeyboardArrowDown, stringResource(R.string.track_move_down), onClick = { vm.moveInPlaylist(release, position, 1); trackMenu = null; playlistPosition = null })
                         SettingRow(OpenTuneIcons.PlaylistRemove, stringResource(R.string.track_remove_from_playlist), onClick = {
                             vm.removeFromPlaylist(release, track, position); trackMenu = null; playlistPosition = null
                         })
