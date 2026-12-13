@@ -49,6 +49,7 @@ import io.github.yyan115.opentune.core.QueueSnapshot
 import io.github.yyan115.opentune.core.RepeatPolicy
 import io.github.yyan115.opentune.core.RetryBackoff
 import io.github.yyan115.opentune.core.Track
+import io.github.yyan115.opentune.core.LocalCopy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -479,8 +480,10 @@ class PlaybackService : MediaLibraryService() {
             describeDevice()
             val path = PlaybackPath.state.value ?: return@post
             val track = player.currentMediaItem?.let(::trackOf)
-            val origin = when { track == null -> null; track.isFile -> "Local file"; app.library.get(track.id)?.onDevice == true -> "Downloaded"; else -> "TIDAL" }
-            val codec = track?.let { app.sources.quality(it.id) ?: it.quality }?.substringBefore('·')?.trim()?.ifBlank { null }
+            val label = track?.let { app.sources.quality(it.id) ?: it.quality }
+            val origin = when { track == null -> null; track.isFile -> "Local file"; LocalCopy.isLocalCopy(label) -> "Local copy of a song TIDAL would not play"
+                app.library.get(track.id)?.onDevice == true -> "Downloaded"; else -> "TIDAL" }
+            val codec = label?.let(LocalCopy::fileLabel)?.substringBefore('·')?.trim()?.ifBlank { null }
             app.debugLog.add(Category.AUDIO, "output opened: " + listOfNotNull(listOfNotNull(codec, path.sourceBits?.let { "$it bit" }, "${kilohertz(sampleRate)} kHz").joinToString(" "),
                 origin, "sent as ${path.outputBits} bit", if (path.bitPerfect) "bit-perfect" else "through the mixer of Android", path.device?.name?.lowercase()).joinToString(", "))
         }

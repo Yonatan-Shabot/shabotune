@@ -235,13 +235,19 @@ private fun GalleryControls(state: AppState, vm: MainViewModel, onQueue: () -> U
         Row(Modifier.weight(1f).heightIn(min = 44.dp).clickable(onClick = onSource).semantics { contentDescription = sourceDetails }, verticalAlignment = Alignment.CenterVertically) {
             val format = SourceReadout.from(player.quality)
             val resolution = listOfNotNull(format.bitsText(), format.rateText()).joinToString(" · ")
+            // A song that TIDAL would not play and that plays from the listener's own file says so before the format of the file, as in "LOCAL · FLAC".
+            val codecText = when {
+                player.quality.isBlank() -> stringResource(R.string.source_label)
+                format.localCopy -> listOfNotNull(stringResource(R.string.source_local_copy), format.codec.ifBlank { null }).joinToString(" · ")
+                else -> format.codec.ifBlank { stringResource(R.string.source_not_reported) }
+            }
             if (largeText) Column(Modifier.weight(1f)) {
-                Text(if (player.quality.isBlank()) stringResource(R.string.source_label) else format.codec.ifBlank { stringResource(R.string.source_not_reported) }, fontFamily = AppFonts.body, fontSize = 10.sp,
+                Text(codecText, fontFamily = AppFonts.body, fontSize = 10.sp,
                     letterSpacing = 1.5.sp, color = MaterialTheme.colorScheme.primary)
                 if (resolution.isNotBlank()) Text(resolution, Modifier.padding(top = 4.dp),
                     fontFamily = AppFonts.mono, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                Text(if (player.quality.isBlank()) stringResource(R.string.source_label) else format.codec.ifBlank { stringResource(R.string.source_not_reported) }, fontFamily = AppFonts.body, fontSize = 10.sp, letterSpacing = 1.5.sp, color = MaterialTheme.colorScheme.primary)
+                Text(codecText, fontFamily = AppFonts.body, fontSize = 10.sp, letterSpacing = 1.5.sp, color = MaterialTheme.colorScheme.primary)
                 Text(if (resolution.isEmpty()) "" else "  /  $resolution", fontFamily = AppFonts.mono, fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

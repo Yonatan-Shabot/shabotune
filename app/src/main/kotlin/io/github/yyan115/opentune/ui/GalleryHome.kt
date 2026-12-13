@@ -145,7 +145,7 @@ private fun ListeningArtwork(track: Track, quality: String, modifier: Modifier, 
         if (quality.isNotBlank()) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),
             color = androidx.compose.ui.graphics.Color(0xE0121213), shape = RoundedCornerShape(3.dp)) {
             val readout = SourceReadout.from(quality)
-            Text(listOfNotNull(readout.codec.ifBlank { null }, readout.bitsText(), readout.rateText()).joinToString(" · "), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Text(listOfNotNull(if (readout.localCopy) stringResource(R.string.source_local_copy) else null, readout.codec.ifBlank { null }, readout.bitsText(), readout.rateText()).joinToString(" · "), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 fontFamily = AppFonts.body, fontSize = 9.sp, lineHeight = 14.sp, color = androidx.compose.ui.graphics.Color(0xFFF1EBDD))
         }
     }

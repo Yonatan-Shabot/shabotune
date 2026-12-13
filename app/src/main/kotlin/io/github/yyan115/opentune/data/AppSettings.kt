@@ -46,6 +46,8 @@ data class Settings(
     val setupShown: Boolean = false,
     /** The address of the folder that the listener picked for downloads. Empty for the default folder. See [io.github.yyan115.opentune.data.DownloadFolder]. */
     val downloadFolder: String = "",
+    /** A song that TIDAL will not play, such as one that is not offered in the country, plays from a file of the device with its title, artist and album. */
+    val localFallback: Boolean = false,
 ) {
     /** Turns the download of saved tracks on or off. Turning it on turns the download of played tracks off. */
     fun withDownloadSaved(on: Boolean) = copy(downloadSaved = on, downloadPlayed = downloadPlayed && !on)
@@ -76,7 +78,8 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         welcomeDone = preferences.getBoolean("welcomeDone", false), autoplay = preferences.getBoolean("autoplay", true),
         avoidRepeatMinutes = if (preferences.contains("avoidRepeatMinutes")) preferences.getInt("avoidRepeatMinutes", 0) else io.github.yyan115.opentune.data.RepeatWindow.fromHours(preferences.getInt("avoidRepeatHours", 0)), visualizer = preferences.getBoolean("visualizer", false),
         checkUpdates = preferences.getBoolean("checkUpdates", true), setupPending = preferences.getBoolean("setupPending", false),
-        setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty()).exclusive())
+        setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty(),
+        localFallback = preferences.getBoolean("localFallback", false)).exclusive())
     val state = mutable.asStateFlow()
     fun update(transform: (Settings) -> Settings) {
         val previous = mutable.value
@@ -103,7 +106,7 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         "allowAiContent" to allowAiContent, "downloadSaved" to downloadSaved, "downloadPlayed" to downloadPlayed, "scrobble" to scrobble,
         "scrobbleServer" to scrobbleServer, "welcomeDone" to welcomeDone, "autoplay" to autoplay, "avoidRepeatMinutes" to avoidRepeatMinutes,
         "visualizer" to visualizer, "checkUpdates" to checkUpdates, "setupPending" to setupPending, "setupShown" to setupShown,
-        "downloadFolder" to downloadFolder)
+        "downloadFolder" to downloadFolder, "localFallback" to localFallback)
 }
 
 /** Settings that arrive from storage or a backup may have both automatic downloads on. The download of saved tracks stays. */

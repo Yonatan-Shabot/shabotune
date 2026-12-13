@@ -56,6 +56,9 @@ class FakeTidal(private val signedIn: Boolean = true) : TestRule {
     /** The requests that wait for their answer now. */
     val waiting = java.util.concurrent.atomic.AtomicInteger()
 
+    /** The tracks whose stream TIDAL refuses as it refuses a song that is not offered in the country of the account: 401 with the sub status 4004. */
+    val unavailable = java.util.concurrent.CopyOnWriteArraySet<String>()
+
     /** The DASH manifest that answers the request for the stream of a track, and the files of the stream, which are served under [audioAddress]. */
     @Volatile var manifest: String? = null
     val audio = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
@@ -109,6 +112,8 @@ class FakeTidal(private val signedIn: Boolean = true) : TestRule {
             if (request.method != "GET") forms += path to request.body.peek().readUtf8()
             if (url.encodedPath.startsWith("/audio/")) return audioFile(url.encodedPath.removePrefix("/audio/"))
             return when {
+                request.method == "GET" && path.matches(Regex("tracks/[^/]+/playbackinfopostpaywall")) && path.substringAfter("tracks/").substringBefore('/') in unavailable ->
+                    MockResponse().setResponseCode(401).setBody(JSONObject().put("status", 401).put("subStatus", 4004).put("userMessage", "Asset is not ready for playback").toString())
                 request.method == "GET" && path.matches(Regex("tracks/[^/]+/playbackinfopostpaywall")) && manifest != null -> MockResponse().setBody(JSONObject()
                     .put("assetPresentation", "FULL").put("audioQuality", "LOSSLESS").put("bitDepth", 24).put("sampleRate", 96_000)
                     .put("manifestMimeType", "application/dash+xml").put("manifest", java.util.Base64.getEncoder().encodeToString(manifest!!.toByteArray())).toString())
