@@ -131,6 +131,7 @@
     <string name="device_filter_all">All</string>
     <string name="device_filter_files">Local files</string>
     <string name="device_filter_empty">No tracks</string>
+    <string name="detail_search_empty">No songs match</string>
     <string name="device_empty_title">Nothing on this device yet</string>
     <string name="device_empty_text">Download tracks, or add audio files and folders</string>
     <string name="device_filter_downloads">Downloads</string>
