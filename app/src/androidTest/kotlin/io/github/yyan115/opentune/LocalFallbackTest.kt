@@ -55,6 +55,8 @@ class LocalFallbackTest {
         app.library.save(copy)
         screen.waitUntil(10_000) { model.state.value.local.any { it.id == copy.id } }
         after = copy.copy(id = "local:fallback-after", title = "After The Blocked Song")
+        // The player keeps the shuffle setting between tests, so every test starts with shuffle off, as in the other tests that play queues.
+        screen.runOnIdle { model.play(listOf(copy), 0, "", shuffle = false); model.stopPlayback() }
     }
 
     @After fun clean() {
