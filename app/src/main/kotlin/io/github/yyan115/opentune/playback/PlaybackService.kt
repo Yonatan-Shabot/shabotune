@@ -339,7 +339,7 @@ class PlaybackService : MediaLibraryService() {
         if (count - first < 2) return
         val minutes = app.settings.state.value.avoidRepeatMinutes
         val recent = if (minutes > 0) app.library.playedSince(System.currentTimeMillis() - minutes * 60_000L) else emptySet()
-        val upcoming = orderBeforeShuffle.subList(first, count)
+        val upcoming = queue.subList(first, count)
         val held = first - player.currentMediaItemIndex - 1
         app.debugLog.add(Category.QUEUE, "shuffled the ${upcoming.size} songs to come" +
             (if (held > 0) ", $held added by hand stay first" else "") +
