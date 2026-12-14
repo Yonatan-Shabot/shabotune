@@ -30,7 +30,7 @@ class BackupManager(private val app: OpenTuneApp) {
                 put("downloadSaved", settings.downloadSaved); put("downloadPlayed", settings.downloadPlayed); put("scrobble", settings.scrobble); put("scrobbleServer", settings.scrobbleServer)
                 put("equalizerCustom", JSONArray(settings.equalizerCustom)); put("equalizerUsesCustom", settings.equalizerUsesCustom)
                 put("autoplay", settings.autoplay); put("avoidRepeatMinutes", settings.avoidRepeatMinutes)
-                put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates)
+                put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates); put("coversInPlaylists", settings.coversInPlaylists)
             })
             put("playlists", JSONArray().apply {
                 app.library.playlists().forEach { playlist ->
@@ -71,6 +71,7 @@ class BackupManager(private val app: OpenTuneApp) {
                     // A backup of an earlier version holds the window in hours.
                     avoidRepeatMinutes = (if (values.has("avoidRepeatMinutes")) values.optInt("avoidRepeatMinutes") else if (values.has("avoidRepeatHours")) RepeatWindow.fromHours(values.optInt("avoidRepeatHours")) else current.avoidRepeatMinutes).coerceIn(0, RepeatWindow.MAX_MINUTES),
                     visualizer = values.optBoolean("visualizer", current.visualizer), checkUpdates = values.optBoolean("checkUpdates", current.checkUpdates),
+                    coversInPlaylists = values.optBoolean("coversInPlaylists", current.coversInPlaylists),
                 )
             }
         }

@@ -50,9 +50,9 @@ class BackupTest {
         val before = app.settings.state.value
         try {
             app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 2160, visualizer = true, checkUpdates = false, allowAiContent = false,
-                equalizerCustom = listOf(300, -200, 0, 150, 450), equalizerUsesCustom = true) }
+                equalizerCustom = listOf(300, -200, 0, 150, 450), equalizerUsesCustom = true, coversInPlaylists = true) }
             val text = BackupManager(app).toJson().toString()
-            app.settings.update { it.copy(autoplay = true, avoidRepeatMinutes = 0, visualizer = false, checkUpdates = true, allowAiContent = true, equalizerCustom = emptyList(), equalizerUsesCustom = false) }
+            app.settings.update { it.copy(autoplay = true, avoidRepeatMinutes = 0, visualizer = false, checkUpdates = true, allowAiContent = true, equalizerCustom = emptyList(), equalizerUsesCustom = false, coversInPlaylists = false) }
             BackupManager(app).restore(JSONObject(text))
             val restored = app.settings.state.value
             assertFalse("The choice not to allow AI content is in the backup", restored.allowAiContent)
@@ -62,18 +62,20 @@ class BackupTest {
             assertFalse(restored.checkUpdates)
             assertEquals(listOf(300, -200, 0, 150, 450), restored.equalizerCustom)
             assertTrue(restored.equalizerUsesCustom)
+            assertTrue("The covers in playlists are in the backup", restored.coversInPlaylists)
         } finally { app.settings.update { before } }
     }
 
     @Test fun aBackupOfAnEarlierVersionLeavesTheNewerSettingsAsTheyAre() {
         val before = app.settings.state.value
         try {
-            app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 360, checkUpdates = false) }
+            app.settings.update { it.copy(autoplay = false, avoidRepeatMinutes = 360, checkUpdates = false, coversInPlaylists = true) }
             BackupManager(app).restore(JSONObject("""{"format":"opentune-backup","version":1,"settings":{"theme":"dark"}}"""))
             val restored = app.settings.state.value
             assertFalse(restored.autoplay)
             assertEquals(6 * 60, restored.avoidRepeatMinutes)
             assertFalse(restored.checkUpdates)
+            assertTrue(restored.coversInPlaylists)
         } finally { app.settings.update { before } }
     }
 
