@@ -510,7 +510,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // With shuffle on, the chosen track plays first and every other track is still to come, so that all of them take part.
         val queue = if (shuffled) listOf(tracks[start]) + tracks.filterIndexed { position, _ -> position != start } else tracks
         player.setMediaItems(queue.map(app.sources::unresolved), if (shuffled) 0 else start, 0)
-        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id, tracks.map { it.id })
+        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id, if (ui.value.settings.unshuffleInPlace) tracks.map { it.id } else emptyList())
         player.prepare(); player.play()
     }
 

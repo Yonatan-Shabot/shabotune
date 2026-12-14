@@ -15,6 +15,11 @@ class ShuffleKindTest {
         ShuffleKind.entries.forEach { assertFalse("$it", Settings().autoShuffle(it)) }
     }
 
+    @Test fun turningShuffleOffContinuesInPlaceUntilTheListenerChoosesOtherwise() {
+        assertTrue(Settings().unshuffleInPlace)
+        assertFalse(Settings().copy(unshuffleInPlace = false).unshuffleInPlace)
+    }
+
     @Test fun turningOnOneKindLeavesTheOthersAsTheyAre() {
         ShuffleKind.entries.forEach { kind ->
             val settings = Settings().withAutoShuffle(kind, true)

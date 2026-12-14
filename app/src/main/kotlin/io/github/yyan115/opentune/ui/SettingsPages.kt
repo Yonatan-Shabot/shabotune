@@ -139,6 +139,7 @@ fun ShufflePage(state: AppState, vm: MainViewModel) {
             val kind = ShuffleKind.entries[index]
             SwitchRow(kind.icon(), stringResource(kind.label()), state.settings.autoShuffle(kind), { on -> vm.settings { it.withAutoShuffle(kind, on) } })
         }
+        item { SwitchRow(OpenTuneIcons.Sort, stringResource(R.string.settings_unshuffle_in_place), state.settings.unshuffleInPlace, { on -> vm.settings { it.copy(unshuffleInPlace = on) } }, stringResource(R.string.settings_unshuffle_in_place_text)) }
     }
 }
 

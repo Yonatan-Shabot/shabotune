@@ -43,7 +43,7 @@ class AutoShuffleTest {
         compose.waitUntil(10_000) { model.state.value.local.any { it.id == first.id } }
         songs = (1..12).map { first.copy(id = "local:auto-shuffle-$it", title = "Song $it") }
         // The player keeps the shuffle setting between tests, so every test starts with every kind off and shuffle off.
-        compose.runOnIdle { model.settings { it.copy(shufflePlaylists = false, shuffleAlbums = false, shuffleArtists = false, shuffleLiked = false, shuffleDevice = false) } }
+        compose.runOnIdle { model.settings { it.copy(shufflePlaylists = false, shuffleAlbums = false, shuffleArtists = false, shuffleLiked = false, shuffleDevice = false, unshuffleInPlace = true) } }
         setShuffle(false)
     }
 

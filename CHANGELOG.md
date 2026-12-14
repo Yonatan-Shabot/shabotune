@@ -7,7 +7,7 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 ### Added
 
 - Search in a playlist: a field above the songs finds a song by title, artist or album
-- Shuffle page in Settings: choose for playlists, albums, artists, saved tracks and files on the device whether Play and a tap on a song shuffle
+- Shuffle page in Settings: choose for playlists, albums, artists, saved tracks and files on the device whether Play and a tap on a song shuffle, and whether turning shuffle off continues after the song that plays or puts that song first
 
 ### Changed
 

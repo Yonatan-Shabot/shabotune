@@ -32,7 +32,7 @@ class BackupManager(private val app: OpenTuneApp) {
                 put("autoplay", settings.autoplay); put("avoidRepeatMinutes", settings.avoidRepeatMinutes)
                 put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates)
                 put("shufflePlaylists", settings.shufflePlaylists); put("shuffleAlbums", settings.shuffleAlbums); put("shuffleArtists", settings.shuffleArtists)
-                put("shuffleLiked", settings.shuffleLiked); put("shuffleDevice", settings.shuffleDevice)
+                put("shuffleLiked", settings.shuffleLiked); put("shuffleDevice", settings.shuffleDevice); put("unshuffleInPlace", settings.unshuffleInPlace)
             })
             put("playlists", JSONArray().apply {
                 app.library.playlists().forEach { playlist ->
@@ -75,7 +75,7 @@ class BackupManager(private val app: OpenTuneApp) {
                     visualizer = values.optBoolean("visualizer", current.visualizer), checkUpdates = values.optBoolean("checkUpdates", current.checkUpdates),
                     shufflePlaylists = values.optBoolean("shufflePlaylists", current.shufflePlaylists), shuffleAlbums = values.optBoolean("shuffleAlbums", current.shuffleAlbums),
                     shuffleArtists = values.optBoolean("shuffleArtists", current.shuffleArtists), shuffleLiked = values.optBoolean("shuffleLiked", current.shuffleLiked),
-                    shuffleDevice = values.optBoolean("shuffleDevice", current.shuffleDevice),
+                    shuffleDevice = values.optBoolean("shuffleDevice", current.shuffleDevice), unshuffleInPlace = values.optBoolean("unshuffleInPlace", current.unshuffleInPlace),
                 )
             }
         }

@@ -56,6 +56,11 @@ data class Settings(
     val shuffleLiked: Boolean = false,
     /** The same for the files on the device. */
     val shuffleDevice: Boolean = false,
+    /**
+     * When shuffle turns off after a list started shuffled at a chosen song, the queue goes back to the order of the list and continues after that song.
+     * Off, the chosen song stays first and the list follows from its first song.
+     */
+    val unshuffleInPlace: Boolean = true,
 ) {
     /** Turns the download of saved tracks on or off. Turning it on turns the download of played tracks off. */
     fun withDownloadSaved(on: Boolean) = copy(downloadSaved = on, downloadPlayed = downloadPlayed && !on)
@@ -89,7 +94,7 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty(),
         shufflePlaylists = preferences.getBoolean("shufflePlaylists", false), shuffleAlbums = preferences.getBoolean("shuffleAlbums", false),
         shuffleArtists = preferences.getBoolean("shuffleArtists", false), shuffleLiked = preferences.getBoolean("shuffleLiked", false),
-        shuffleDevice = preferences.getBoolean("shuffleDevice", false)).exclusive())
+        shuffleDevice = preferences.getBoolean("shuffleDevice", false), unshuffleInPlace = preferences.getBoolean("unshuffleInPlace", true)).exclusive())
     val state = mutable.asStateFlow()
     fun update(transform: (Settings) -> Settings) {
         val previous = mutable.value
@@ -117,7 +122,7 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         "scrobbleServer" to scrobbleServer, "welcomeDone" to welcomeDone, "autoplay" to autoplay, "avoidRepeatMinutes" to avoidRepeatMinutes,
         "visualizer" to visualizer, "checkUpdates" to checkUpdates, "setupPending" to setupPending, "setupShown" to setupShown,
         "downloadFolder" to downloadFolder, "shufflePlaylists" to shufflePlaylists, "shuffleAlbums" to shuffleAlbums, "shuffleArtists" to shuffleArtists,
-        "shuffleLiked" to shuffleLiked, "shuffleDevice" to shuffleDevice)
+        "shuffleLiked" to shuffleLiked, "shuffleDevice" to shuffleDevice, "unshuffleInPlace" to unshuffleInPlace)
 }
 
 /** Settings that arrive from storage or a backup may have both automatic downloads on. The download of saved tracks stays. */
