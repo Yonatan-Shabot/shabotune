@@ -101,6 +101,18 @@ class LocalFallbackTest {
         assertTrue(model.state.value.detailTracks.isEmpty())
     }
 
+    /** Waits for the queue to skip to the song after the first. When it does not, the failure says what the player did, which the log of a run does not otherwise show. */
+    private fun waitForTheSkipTo(next: Track) {
+        try {
+            screen.waitUntil(25_000) { model.state.value.playback.index == 1 && model.state.value.playback.playing }
+        } catch (error: androidx.compose.ui.test.ComposeTimeoutException) {
+            val playback = model.state.value.playback
+            val events = io.github.yyan115.opentune.data.DebugLog.format(app.debugLog.entries().takeLast(60), names = true)
+            throw AssertionError("No skip to ${next.id}. index=${playback.index} playing=${playback.playing} error=${playback.error} queue=${playback.queue.map(Track::id)} " +
+                "shuffle=${playback.shuffle} requests=${fake.log.filter { it.contains("playbackinfo") }}\n" + events.joinToString("\n"), error)
+        }
+    }
+
     private fun streamAsked(id: String) = fake.log.any { it.startsWith("GET tracks/$id/playbackinfopostpaywall") }
 
     @Test fun theOwnFilePlaysInPlaceOfTheSongAndThePlayerSaysSo() {
@@ -119,7 +131,7 @@ class LocalFallbackTest {
 
     @Test fun withoutTheSettingTheSongIsSkippedAsBefore() {
         screen.runOnIdle { model.play(listOf(blocked, after)) }
-        screen.waitUntil(25_000) { model.state.value.playback.index == 1 && model.state.value.playback.playing }
+        waitForTheSkipTo(after)
         assertEquals("After The Blocked Song", model.state.value.playback.track?.title)
         assertTrue("TIDAL was asked", streamAsked(blocked.id))
         assertFalse("No local copy played", app.sources.quality(blocked.id).orEmpty().startsWith("LOCAL"))
@@ -129,7 +141,7 @@ class LocalFallbackTest {
         val other = blocked.copy(id = "77002", title = "Another Blocked Song")
         fake.unavailable += other.id
         screen.runOnIdle { model.settings { it.copy(localFallback = true) }; model.play(listOf(other, after)) }
-        screen.waitUntil(25_000) { model.state.value.playback.index == 1 && model.state.value.playback.playing }
+        waitForTheSkipTo(after)
         assertEquals("After The Blocked Song", model.state.value.playback.track?.title)
         assertFalse(app.sources.quality(other.id).orEmpty().startsWith("LOCAL"))
     }
@@ -138,7 +150,7 @@ class LocalFallbackTest {
         val live = blocked.copy(id = "77003", album = "Blocked Album Live")
         fake.unavailable += live.id
         screen.runOnIdle { model.settings { it.copy(localFallback = true) }; model.play(listOf(live, after)) }
-        screen.waitUntil(25_000) { model.state.value.playback.index == 1 && model.state.value.playback.playing }
+        waitForTheSkipTo(after)
         assertEquals("After The Blocked Song", model.state.value.playback.track?.title)
         assertFalse(app.sources.quality(live.id).orEmpty().startsWith("LOCAL"))
     }
