@@ -131,6 +131,7 @@
     <string name="device_filter_all">All</string>
     <string name="device_filter_files">Local files</string>
     <string name="device_filter_empty">No tracks</string>
+    <string name="detail_search_empty">No songs match</string>
     <string name="device_empty_title">Nothing on this device yet</string>
     <string name="device_empty_text">Download tracks, or add audio files and folders</string>
     <string name="device_filter_downloads">Downloads</string>
@@ -472,10 +473,16 @@
     <string name="settings_data">Data</string>
     <string name="settings_autoplay">Autoplay</string>
     <string name="settings_autoplay_text">Continue with similar music when the queue ends</string>
+    <string name="settings_shuffle">Shuffle</string>
+    <string name="settings_unshuffle_in_place">Continue in place</string>
+    <string name="settings_unshuffle_in_place_text">When shuffle turns off, the queue goes back to the order of the list and continues after the song that plays. Off, that song stays first and the list follows from its first song.</string>
+    <string name="settings_shuffle_text">Choose what shuffles when you press Play or tap a song. What is off plays in order and turns shuffle off. The Shuffle button always shuffles.</string>
     <string name="settings_repeats">Avoid repeats</string>
     <string name="settings_repeats_text_tidal">Tracks played within the time window move to the end when shuffling. They are also left out of similar music and Autoplay.</string>
     <string name="settings_repeats_text">Tracks played within the time window move to the end when shuffling</string>
     <string name="settings_mobile_downloads">Download over mobile data</string>
+    <string name="settings_covers">Covers in playlists</string>
+    <string name="settings_covers_text">Shows the album cover of each song in place of its number</string>
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_text">Checks for a new version when the app opens</string>
     <string name="update_title">Update available</string>

@@ -30,7 +30,10 @@ class BackupManager(private val app: OpenTuneApp) {
                 put("downloadSaved", settings.downloadSaved); put("downloadPlayed", settings.downloadPlayed); put("scrobble", settings.scrobble); put("scrobbleServer", settings.scrobbleServer)
                 put("equalizerCustom", JSONArray(settings.equalizerCustom)); put("equalizerUsesCustom", settings.equalizerUsesCustom)
                 put("autoplay", settings.autoplay); put("avoidRepeatMinutes", settings.avoidRepeatMinutes)
-                put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates); put("localFallback", settings.localFallback); put("localFallbackOffline", settings.localFallbackOffline)
+                put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates); put("coversInPlaylists", settings.coversInPlaylists)
+                put("shufflePlaylists", settings.shufflePlaylists); put("shuffleAlbums", settings.shuffleAlbums); put("shuffleArtists", settings.shuffleArtists)
+                put("shuffleLiked", settings.shuffleLiked); put("shuffleDevice", settings.shuffleDevice); put("unshuffleInPlace", settings.unshuffleInPlace)
+                put("localFallback", settings.localFallback); put("localFallbackOffline", settings.localFallbackOffline)
             })
             put("playlists", JSONArray().apply {
                 app.library.playlists().forEach { playlist ->
@@ -71,6 +74,10 @@ class BackupManager(private val app: OpenTuneApp) {
                     // A backup of an earlier version holds the window in hours.
                     avoidRepeatMinutes = (if (values.has("avoidRepeatMinutes")) values.optInt("avoidRepeatMinutes") else if (values.has("avoidRepeatHours")) RepeatWindow.fromHours(values.optInt("avoidRepeatHours")) else current.avoidRepeatMinutes).coerceIn(0, RepeatWindow.MAX_MINUTES),
                     visualizer = values.optBoolean("visualizer", current.visualizer), checkUpdates = values.optBoolean("checkUpdates", current.checkUpdates),
+                    coversInPlaylists = values.optBoolean("coversInPlaylists", current.coversInPlaylists),
+                    shufflePlaylists = values.optBoolean("shufflePlaylists", current.shufflePlaylists), shuffleAlbums = values.optBoolean("shuffleAlbums", current.shuffleAlbums),
+                    shuffleArtists = values.optBoolean("shuffleArtists", current.shuffleArtists), shuffleLiked = values.optBoolean("shuffleLiked", current.shuffleLiked),
+                    shuffleDevice = values.optBoolean("shuffleDevice", current.shuffleDevice), unshuffleInPlace = values.optBoolean("unshuffleInPlace", current.unshuffleInPlace),
                     localFallback = values.optBoolean("localFallback", current.localFallback),
                     localFallbackOffline = values.optBoolean("localFallbackOffline", current.localFallbackOffline),
                 )

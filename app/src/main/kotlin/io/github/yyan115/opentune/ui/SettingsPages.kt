@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import io.github.yyan115.opentune.data.RepeatWindow
+import io.github.yyan115.opentune.data.ShuffleKind
+import io.github.yyan115.opentune.data.autoShuffle
+import io.github.yyan115.opentune.data.withAutoShuffle
 import io.github.yyan115.opentune.R
 import kotlinx.coroutines.delay
 import java.text.DateFormat
@@ -33,7 +36,7 @@ import java.util.Date
 
 /** The pages that open from the Settings list. Each one has its own title in the top bar. */
 enum class SettingsPage(@StringRes val title: Int) {
-    Repeats(R.string.settings_repeats), Statistics(R.string.stats_title), Appearance(R.string.settings_theme), Licenses(R.string.settings_licenses),
+    Repeats(R.string.settings_repeats), Shuffle(R.string.settings_shuffle), Statistics(R.string.stats_title), Appearance(R.string.settings_theme), Licenses(R.string.settings_licenses),
     Permissions(R.string.setup_title), DebugLog(R.string.debug_log),
     Apache(R.string.licenses_apache),
     Inter(R.string.licenses_inter), Serif(R.string.licenses_serif), Space(R.string.licenses_space), Mono(R.string.licenses_mono);
@@ -102,6 +105,41 @@ internal fun CustomWindow(minutes: Int, onChange: (Int) -> Unit) {
             Field(mins, { mins = it }, R.string.repeats_minutes, "repeats-minutes", Modifier.weight(1f))
         }
         if (error != null) Text(stringResource(error), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** The name of a kind of music on the Shuffle page and in the summary of its row. */
+@StringRes
+internal fun ShuffleKind.label(): Int = when (this) {
+    ShuffleKind.PLAYLIST -> R.string.label_playlists
+    ShuffleKind.ALBUM -> R.string.label_albums
+    ShuffleKind.ARTIST -> R.string.label_artists
+    ShuffleKind.LIKED -> R.string.library_saved_tracks
+    ShuffleKind.DEVICE -> R.string.nav_device
+}
+
+private fun ShuffleKind.icon() = when (this) {
+    ShuffleKind.PLAYLIST -> OpenTuneIcons.PlaylistPlay
+    ShuffleKind.ALBUM -> OpenTuneIcons.Album
+    ShuffleKind.ARTIST -> OpenTuneIcons.AccountCircle
+    ShuffleKind.LIKED -> OpenTuneIcons.Favorite
+    ShuffleKind.DEVICE -> OpenTuneIcons.AudioFile
+}
+
+/**
+ * The kinds of music that shuffle when the listener presses Play or taps a song. A kind that is off plays in order and turns shuffle off.
+ * The Shuffle button of a list shuffles whatever is set here, and the shuffle button of the player works at any time.
+ */
+@UnstableApi
+@Composable
+fun ShufflePage(state: AppState, vm: MainViewModel) {
+    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().testTag("shuffle-list"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { Text(stringResource(R.string.settings_shuffle_text), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(ShuffleKind.entries.size) { index ->
+            val kind = ShuffleKind.entries[index]
+            SwitchRow(kind.icon(), stringResource(kind.label()), state.settings.autoShuffle(kind), { on -> vm.settings { it.withAutoShuffle(kind, on) } })
+        }
+        item { SwitchRow(OpenTuneIcons.Sort, stringResource(R.string.settings_unshuffle_in_place), state.settings.unshuffleInPlace, { on -> vm.settings { it.copy(unshuffleInPlace = on) } }, stringResource(R.string.settings_unshuffle_in_place_text)) }
     }
 }
 

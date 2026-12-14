@@ -6,9 +6,16 @@ All notable changes to OpenTune are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- Search in a playlist: a field above the songs finds a song by title, artist or album
+- Covers in playlists: a setting that shows the album cover of each song in place of its number
+- Shuffle page in Settings: choose for playlists, albums, artists, saved tracks and files on the device whether Play and a tap on a song shuffle, and whether turning shuffle off continues after the song that plays or puts that song first
 - Play your own files: a song that TIDAL cannot play in your country plays from a file on the device with the same title, artist and album
 - LOCAL mark on the source label of the player while such a file plays
 - Also when offline: while offline, a song without a download plays from your own file of it, and offline playlists, saved tracks and Home show it
+
+### Changed
+
+- Play and a tap on a song in those lists turn shuffle off when the list is set to play in order
 
 ## [0.8.3] - 2026-12-13
 

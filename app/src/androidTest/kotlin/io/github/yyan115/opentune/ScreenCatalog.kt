@@ -47,7 +47,7 @@ object ScreenCatalog {
         addAll(state("loading" to AppState(detail = Fixtures.playlist, detailLoading = true), "loaded" to AppState(detail = Fixtures.playlist, detailTracks = songs),
             "empty" to AppState(detail = Fixtures.playlist), "failed" to AppState(detail = Fixtures.playlist, error = Fixtures.failure),
             "everything on the device" to AppState(detail = Fixtures.playlist, detailTracks = Fixtures.tracks(5, onDevice = 5)), screen = "DetailScreen",
-            content = { vm, s -> DetailScreen(s, vm, { _, _ -> }) }))
+            content = { vm, s -> DetailScreen(s, vm, { _, _, _ -> }) }))
         addAll(state("nothing asked" to AppState(signedIn = true), "results" to AppState(signedIn = true, searchQuery = "number", search = SearchResult(tracks = songs.take(8), albums = Fixtures.albums, artists = Fixtures.albums)),
             "no result" to AppState(signedIn = true, searchQuery = "zzzz"), "searching" to AppState(signedIn = true, searchQuery = "number", searching = true),
             "failed" to AppState(signedIn = true, searchQuery = "number", searchError = Fixtures.failure), "signed out" to AppState(), screen = "SearchScreen",
@@ -133,6 +133,8 @@ object ScreenCatalog {
         add(ScreenCase("SetupScreen", "chosen folder") { SetupScreen("content://com.android.externalstorage.documents/tree/primary%3AMusic%2FLossless", {}, {}) })
         add(ScreenCase("WelcomeScreen", "default") { WelcomeScreen({}, {}) })
         add(ScreenCase("AvoidRepeatsPage", "default") { vm -> AvoidRepeatsPage(AppState(settings = Settings(welcomeDone = true)), vm) })
+        add(ScreenCase("ShufflePage", "all off") { vm -> ShufflePage(AppState(settings = Settings(welcomeDone = true)), vm) })
+        add(ScreenCase("ShufflePage", "some on") { vm -> ShufflePage(AppState(settings = Settings(welcomeDone = true, shufflePlaylists = true, shuffleDevice = true)), vm) })
         // The page sits under the top bar of the app. The case gives it the space of the status bar, so that the clock of the emulator does not draw over its first row.
         add(ScreenCase("StatisticsPage", "default") { vm -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.statusBarsPadding()) { StatisticsPage(vm) } })
         add(ScreenCase("LicencesPage", "default") { LicencesPage {} })

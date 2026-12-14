@@ -24,6 +24,7 @@ import io.github.yyan115.opentune.core.ReleaseType
 import io.github.yyan115.opentune.core.Release
 import io.github.yyan115.opentune.core.Track
 import io.github.yyan115.opentune.data.LocalFolder
+import io.github.yyan115.opentune.data.ShuffleKind
 
 private enum class DeviceSort(@androidx.annotation.StringRes val label: Int) {
     Recent(R.string.sort_recent), Title(R.string.sort_title), Artist(R.string.sort_artist), Album(R.string.sort_album)
@@ -115,7 +116,7 @@ fun OnDeviceScreen(state: AppState, vm: MainViewModel, onAddFiles: () -> Unit, o
                 }
             }
             item(key = "device-actions") { TrackListTitle(shown.size, onShuffle = { vm.playTracks(shown, shuffle = true, source = sourceLabel) }) }
-            items(shown, key = Track::id) { track -> TrackRow(track, state.playback.track?.id == track.id, { vm.play(shown, shown.indexOf(track), sourceLabel) }, { onMenu(track) }) }
+            items(shown, key = Track::id) { track -> TrackRow(track, state.playback.track?.id == track.id, { vm.playFrom(shown, shown.indexOf(track), ShuffleKind.DEVICE, sourceLabel) }, { onMenu(track) }) }
             if (shown.isEmpty()) item { Text(stringResource(R.string.device_filter_empty), Modifier.padding(horizontal = 24.dp, vertical = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }

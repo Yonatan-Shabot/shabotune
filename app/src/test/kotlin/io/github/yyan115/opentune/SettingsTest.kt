@@ -24,6 +24,10 @@ class SettingsTest {
         assertFalse("The main switch alone leaves offline as it was", Settings(localFallback = true, localFallbackOffline = false).ownFilesOffline)
     }
 
+    @Test fun playlistsKeepTheirNumbersUntilTheCoversAreTurnedOn() {
+        assertFalse(Settings().coversInPlaylists)
+    }
+
     @Test fun turningOnTheDownloadOfSavedTracksTurnsOffTheDownloadOfPlayedTracks() {
         val played = Settings().withDownloadPlayed(true)
         assertTrue(played.downloadPlayed); assertFalse(played.downloadSaved)
