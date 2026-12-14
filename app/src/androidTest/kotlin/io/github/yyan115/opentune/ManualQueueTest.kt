@@ -88,8 +88,8 @@ class ManualQueueTest {
         assertEquals(listOf("A", "Added X", "Added Y", "Added Z", "B", "C", "D", "E", "F", "G", "H"), titles())
     }
 
-    @Test fun aNewListPlayedWhileShuffleIsOnIsShuffledAndKeepsTheChosenTrackFirst() {
-        compose.runOnIdle { model.toggleShuffle() }
+    @Test fun aNewListPlayedWhileShuffleIsOnContinuesAfterTheChosenTrackWhenShuffleTurnsOff() {
+        compose.runOnIdle { model.settings { it.copy(unshuffleInPlace = true) }; model.toggleShuffle() }
         compose.waitUntil(10_000) { model.state.value.playback.shuffle }
         val more = (1..12).map { playlist[0].copy(id = "local:fresh-$it", title = "Fresh $it") }
         more.forEach(app.library::save)
@@ -108,7 +108,7 @@ class ManualQueueTest {
         } finally { more.forEach { app.library.removeLocal(it.id) } }
     }
 
-    @Test fun withContinueInPlaceOffTurningShuffleOffKeepsTheChosenTrackFirst() {
+    @Test fun aNewListPlayedWhileShuffleIsOnIsShuffledAndKeepsTheChosenTrackFirst() {
         compose.runOnIdle { model.settings { it.copy(unshuffleInPlace = false) }; model.toggleShuffle() }
         compose.waitUntil(10_000) { model.state.value.playback.shuffle }
         val more = (1..12).map { playlist[0].copy(id = "local:fresh-$it", title = "Fresh $it") }
@@ -121,7 +121,7 @@ class ManualQueueTest {
             assertEquals("The chosen track plays first", "Fresh 5", shown.first())
             assertEquals("Every track of the list is in the queue", more.map(Track::title).sorted(), shown.sorted())
             assertTrue("The rest of the queue is shuffled: $shown", shown.drop(1) != more.map(Track::title).filterNot { it == "Fresh 5" })
-            // With the switch off, the chosen track stays first and the rest of the list follows in its own order.
+            // With "Continue in place" off, the earlier behaviour holds: the chosen track stays first and the rest of the list follows in its own order.
             compose.runOnIdle { model.toggleShuffle() }
             val inOrder = listOf("Fresh 5") + more.map(Track::title).filterNot { it == "Fresh 5" }
             compose.waitUntil(10_000) { !model.state.value.playback.shuffle && model.state.value.playback.queue.map(Track::title) == inOrder }
