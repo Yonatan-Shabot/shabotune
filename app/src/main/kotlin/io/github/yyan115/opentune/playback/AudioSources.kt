@@ -34,6 +34,12 @@ import java.util.concurrent.ConcurrentHashMap
 class AudioSources(private val app: OpenTuneApp) {
     private val qualities = ConcurrentHashMap<String, String>()
     private val gains = ConcurrentHashMap<String, Gains>()
+    /**
+     * The id of the track that the player plays or is about to play, or null when none is known. A queue item that could not be resolved keeps its failure,
+     * and ExoPlayer asks every item of the queue for it. Only the item that plays may fail the player with it. The failure of another item, such as a
+     * song that was skipped because TIDAL would not play it, must not stop the song that plays now.
+     */
+    @Volatile var currentId: String? = null
     fun quality(id: String): String? = qualities[id]
     fun gains(id: String): Gains? = gains[id]
     /** Called on any thread when the gain of a track becomes known. */
