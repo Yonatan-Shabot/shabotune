@@ -369,7 +369,8 @@ class PlaybackService : MediaLibraryService() {
         if (at < 0) return
         // The part after the current track goes first, so that the index of the current track holds while it is replaced.
         player.replaceMediaItems(current + 1, count, held + ranked.drop(at + 1).map { it.second })
-        if (current > 0) player.replaceMediaItems(0, current, ranked.take(at).map { it.second })
+        // The tracks before the current one in the old order go before it. After a list that started shuffled at a chosen song, the current track is first in the queue and they are all new there.
+        if (current > 0 || at > 0) player.replaceMediaItems(0, current, ranked.take(at).map { it.second })
     }
 
     /** Writes what the home screen widget shows. A new cover is fetched in the background. */

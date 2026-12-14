@@ -101,9 +101,9 @@ class ManualQueueTest {
             assertEquals("The chosen track plays first", "Fresh 5", shown.first())
             assertEquals("Every track of the list is in the queue", more.map(Track::title).sorted(), shown.sorted())
             assertTrue("The rest of the queue is shuffled: $shown", shown.drop(1) != more.map(Track::title).filterNot { it == "Fresh 5" })
-            // Turning shuffle off puts the rest of the list back in its own order.
+            // Turning shuffle off puts the list back in its own order, so the track that plays keeps its place in the list and the next one is the track after it.
             compose.runOnIdle { model.toggleShuffle() }
-            val inOrder = listOf("Fresh 5") + more.map(Track::title).filterNot { it == "Fresh 5" }
+            val inOrder = more.map(Track::title)
             compose.waitUntil(10_000) { !model.state.value.playback.shuffle && model.state.value.playback.queue.map(Track::title) == inOrder }
         } finally { more.forEach { app.library.removeLocal(it.id) } }
     }
