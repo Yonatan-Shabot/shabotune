@@ -46,6 +46,8 @@ data class Settings(
     val setupShown: Boolean = false,
     /** The address of the folder that the listener picked for downloads. Empty for the default folder. See [io.github.yyan115.opentune.data.DownloadFolder]. */
     val downloadFolder: String = "",
+    /** Shows the album cover of each song in place of its number on the screen of a playlist. Albums keep their numbers. */
+    val coversInPlaylists: Boolean = false,
     /** Play and a tap on a song shuffle a playlist. Off plays it in order and turns shuffle off. The Shuffle button always shuffles. See [ShuffleKind]. */
     val shufflePlaylists: Boolean = false,
     /** The same for an album. */
@@ -94,7 +96,8 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         setupShown = preferences.getBoolean("setupShown", false), downloadFolder = preferences.getString("downloadFolder", "").orEmpty(),
         shufflePlaylists = preferences.getBoolean("shufflePlaylists", false), shuffleAlbums = preferences.getBoolean("shuffleAlbums", false),
         shuffleArtists = preferences.getBoolean("shuffleArtists", false), shuffleLiked = preferences.getBoolean("shuffleLiked", false),
-        shuffleDevice = preferences.getBoolean("shuffleDevice", false), unshuffleInPlace = preferences.getBoolean("unshuffleInPlace", true)).exclusive())
+        shuffleDevice = preferences.getBoolean("shuffleDevice", false), unshuffleInPlace = preferences.getBoolean("unshuffleInPlace", true),
+        coversInPlaylists = preferences.getBoolean("coversInPlaylists", false)).exclusive())
     val state = mutable.asStateFlow()
     fun update(transform: (Settings) -> Settings) {
         val previous = mutable.value
@@ -121,7 +124,7 @@ class AppSettings(context: Context, private val changed: (List<String>) -> Unit 
         "allowAiContent" to allowAiContent, "downloadSaved" to downloadSaved, "downloadPlayed" to downloadPlayed, "scrobble" to scrobble,
         "scrobbleServer" to scrobbleServer, "welcomeDone" to welcomeDone, "autoplay" to autoplay, "avoidRepeatMinutes" to avoidRepeatMinutes,
         "visualizer" to visualizer, "checkUpdates" to checkUpdates, "setupPending" to setupPending, "setupShown" to setupShown,
-        "downloadFolder" to downloadFolder, "shufflePlaylists" to shufflePlaylists, "shuffleAlbums" to shuffleAlbums, "shuffleArtists" to shuffleArtists,
+        "downloadFolder" to downloadFolder, "coversInPlaylists" to coversInPlaylists, "shufflePlaylists" to shufflePlaylists, "shuffleAlbums" to shuffleAlbums, "shuffleArtists" to shuffleArtists,
         "shuffleLiked" to shuffleLiked, "shuffleDevice" to shuffleDevice, "unshuffleInPlace" to unshuffleInPlace)
 }
 

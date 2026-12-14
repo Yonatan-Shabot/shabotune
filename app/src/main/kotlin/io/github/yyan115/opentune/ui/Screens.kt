@@ -377,8 +377,10 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (track: Track, posi
         // A row keeps its position in the whole playlist, which is what play, the menu and the edits use. A song starts the whole playlist, not only the matches,
         // and the setting for automatic shuffle of the kind of list decides whether the playlist then plays in order or shuffled.
         // The order of a playlist is not changed from a list that hides some of its songs.
+        // The number of a row gives way to the cover, and the position of the row stays what it was.
         items(shown, key = { (position, track) -> "$position:${track.id}" }) { (position, track) -> TrackRow(track, state.playback.track?.id == track.id,
-            { vm.playFrom(state.detailTracks, position, kind, release.title) }, { onMenu(track, position, !searching) }, position) }
+            { vm.playFrom(state.detailTracks, position, kind, release.title) }, { onMenu(track, position, !searching) },
+            position.takeUnless { state.settings.coversInPlaylists && release.type != ReleaseType.ALBUM }) }
         if (searching && shown.isEmpty()) item(key = "playlist-search-empty") {
             Text(stringResource(R.string.detail_search_empty), Modifier.padding(horizontal = 24.dp, vertical = 16.dp).testTag("playlist-search-empty"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -451,6 +453,7 @@ fun SettingsScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onOp
             ShuffleKind.entries.filter { settings.autoShuffle(it) }.map { stringResource(it.label()) }.ifEmpty { listOf(stringResource(R.string.settings_off)) }.joinToString(", "),
             { onOpenPage(SettingsPage.Shuffle) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
         if (hasOptionalPermissions()) item { SettingRow(OpenTuneIcons.Lock, stringResource(R.string.setup_title), stringResource(R.string.settings_permissions_text), onClick = { onOpenPage(SettingsPage.Permissions) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
+        item { SwitchRow(OpenTuneIcons.Album, stringResource(R.string.settings_covers), settings.coversInPlaylists, { value -> vm.settings { it.copy(coversInPlaylists = value) } }, stringResource(R.string.settings_covers_text)) }
         item { SwitchRow(OpenTuneIcons.Refresh, stringResource(R.string.settings_updates), settings.checkUpdates, { value -> vm.settings { it.copy(checkUpdates = value) } }, stringResource(R.string.settings_updates_text)) }
         item { SectionTitle(stringResource(R.string.settings_data)) }
         item { SettingRow(OpenTuneIcons.LibraryMusic, stringResource(R.string.stats_title), onClick = { onOpenPage(SettingsPage.Statistics) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
