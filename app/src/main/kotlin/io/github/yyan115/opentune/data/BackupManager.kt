@@ -31,6 +31,8 @@ class BackupManager(private val app: OpenTuneApp) {
                 put("equalizerCustom", JSONArray(settings.equalizerCustom)); put("equalizerUsesCustom", settings.equalizerUsesCustom)
                 put("autoplay", settings.autoplay); put("avoidRepeatMinutes", settings.avoidRepeatMinutes)
                 put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates); put("coversInPlaylists", settings.coversInPlaylists)
+                put("shufflePlaylists", settings.shufflePlaylists); put("shuffleAlbums", settings.shuffleAlbums); put("shuffleArtists", settings.shuffleArtists)
+                put("shuffleLiked", settings.shuffleLiked); put("shuffleDevice", settings.shuffleDevice); put("unshuffleInPlace", settings.unshuffleInPlace)
             })
             put("playlists", JSONArray().apply {
                 app.library.playlists().forEach { playlist ->
@@ -72,6 +74,9 @@ class BackupManager(private val app: OpenTuneApp) {
                     avoidRepeatMinutes = (if (values.has("avoidRepeatMinutes")) values.optInt("avoidRepeatMinutes") else if (values.has("avoidRepeatHours")) RepeatWindow.fromHours(values.optInt("avoidRepeatHours")) else current.avoidRepeatMinutes).coerceIn(0, RepeatWindow.MAX_MINUTES),
                     visualizer = values.optBoolean("visualizer", current.visualizer), checkUpdates = values.optBoolean("checkUpdates", current.checkUpdates),
                     coversInPlaylists = values.optBoolean("coversInPlaylists", current.coversInPlaylists),
+                    shufflePlaylists = values.optBoolean("shufflePlaylists", current.shufflePlaylists), shuffleAlbums = values.optBoolean("shuffleAlbums", current.shuffleAlbums),
+                    shuffleArtists = values.optBoolean("shuffleArtists", current.shuffleArtists), shuffleLiked = values.optBoolean("shuffleLiked", current.shuffleLiked),
+                    shuffleDevice = values.optBoolean("shuffleDevice", current.shuffleDevice), unshuffleInPlace = values.optBoolean("unshuffleInPlace", current.unshuffleInPlace),
                 )
             }
         }

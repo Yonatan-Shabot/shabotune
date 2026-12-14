@@ -222,6 +222,7 @@ fun OpenTuneRoot(vm: MainViewModel, state: AppState, initialDestination: Destina
                         SettingsPage.Permissions -> PermissionsPage()
                         SettingsPage.DebugLog -> DebugLogPage(debugLog)
                         SettingsPage.Repeats -> AvoidRepeatsPage(state, vm)
+                        SettingsPage.Shuffle -> ShufflePage(state, vm)
                         SettingsPage.Statistics -> StatisticsPage(vm)
                         SettingsPage.Appearance -> AppearancePage(state.settings, { next -> vm.settings { next } }, onPreview = vm::previewTheme)
                         SettingsPage.Licenses -> LicencesPage { settingsPage = it.name }

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import io.github.yyan115.opentune.core.*
+import io.github.yyan115.opentune.data.ShuffleKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -123,7 +124,7 @@ private fun LazyListScope.trackList(module: TrackListModule, entry: PageUi, rout
     }
     val shown = if (viewAll || module.numbered) tracks else tracks.take(PREVIEW_TRACKS)
     itemsIndexed(shown, key = { position, track -> "$key:${track.id}:$position" }) { position, track ->
-        TrackRow(track, ctx.state.playback.track?.id == track.id, onPlay = { ctx.vm.play(tracks, position, ctx.source) }, onMenu = { ctx.onMenu(track) },
+        TrackRow(track, ctx.state.playback.track?.id == track.id, onPlay = { ctx.vm.playFrom(tracks, position, ShuffleKind.ofRoute(routeKey), ctx.source) }, onMenu = { ctx.onMenu(track) },
             index = if (module.numbered) position else null)
     }
     if (viewAll && module.hasMore(tracks.size)) item(key = "$key:more") { LoadMore(routeKey, module, entry, ctx) }
@@ -220,7 +221,12 @@ private fun firstTracks(page: PageData): TrackListModule? = page.modules.filterI
 @UnstableApi
 private fun playFromPage(ctx: PageContext, routeKey: String, page: PageData, shuffle: Boolean) {
     val module = firstTracks(page) ?: return
-    ctx.scope.launch { ctx.vm.playTracks(ctx.pages.allTracks(routeKey, module), shuffle, ctx.source) }
+    ctx.scope.launch {
+        val tracks = ctx.pages.allTracks(routeKey, module)
+        // The Play button of an album follows the setting for albums. The Shuffle button always shuffles, and a mix has no setting.
+        val kind = ShuffleKind.ofRoute(routeKey)
+        if (shuffle || kind == null) ctx.vm.playTracks(tracks, shuffle, ctx.source) else ctx.vm.playCollection(tracks, kind, ctx.source)
+    }
 }
 
 @UnstableApi

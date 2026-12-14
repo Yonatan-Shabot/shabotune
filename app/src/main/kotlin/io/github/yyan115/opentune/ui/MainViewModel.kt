@@ -33,6 +33,8 @@ import io.github.yyan115.opentune.data.DownloadRequests
 import io.github.yyan115.opentune.data.DownloadWorker
 import io.github.yyan115.opentune.data.MigrateDownloadsWorker
 import io.github.yyan115.opentune.data.Settings
+import io.github.yyan115.opentune.data.ShuffleKind
+import io.github.yyan115.opentune.data.autoShuffle
 import io.github.yyan115.opentune.playback.PlaybackCommands
 import io.github.yyan115.opentune.playback.PlaybackFailures
 import io.github.yyan115.opentune.playback.PlaybackQuality
@@ -508,7 +510,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // With shuffle on, the chosen track plays first and every other track is still to come, so that all of them take part.
         val queue = if (shuffled) listOf(tracks[start]) + tracks.filterIndexed { position, _ -> position != start } else tracks
         player.setMediaItems(queue.map(app.sources::unresolved), if (shuffled) 0 else start, 0)
-        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id)
+        if (shuffled) reshuffleOnceApplied(player, queue.size, queue.first().id, if (ui.value.settings.unshuffleInPlace) tracks.map { it.id } else emptyList())
         player.prepare(); player.play()
     }
 
@@ -516,12 +518,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Shuffles the new queue once the player holds it. The service resolves the tracks before it applies a new queue, so a command that is sent
      * right after the queue would shuffle the previous queue, and the new one would play in its original order.
      */
-    private fun reshuffleOnceApplied(player: Player, size: Int, firstId: String) {
+    private fun reshuffleOnceApplied(player: Player, size: Int, firstId: String, listOrder: List<String>) {
         val listener = object : Player.Listener {
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 if (player.mediaItemCount != size || player.getMediaItemAt(0).mediaId != firstId) return
                 player.removeListener(this)
-                (player as? MediaController)?.sendCustomCommand(PlaybackCommands.Reshuffle, android.os.Bundle.EMPTY)
+                (player as? MediaController)?.sendCustomCommand(PlaybackCommands.Reshuffle, android.os.Bundle().apply { putStringArrayList(PlaybackCommands.ARG_ORDER, ArrayList(listOrder)) })
             }
         }
         player.addListener(listener)
@@ -899,7 +901,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun playArtistTopTracks(artistId: String, shuffle: Boolean = false) = accountAction {
         val tracks = playable(app.tidal.artistTopTracks(artistId))
-        if (tracks.isEmpty()) notify(app.getString(R.string.notify_artist_empty)) else playTracks(tracks, shuffle)
+        if (tracks.isEmpty()) notify(app.getString(R.string.notify_artist_empty)) else if (shuffle) playTracks(tracks, true) else playCollection(tracks, ShuffleKind.ARTIST)
     }
     fun playMix(mixId: String, shuffle: Boolean = false) = accountAction {
         val tracks = playable(app.tidal.mixTracks(mixId))
@@ -912,6 +914,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (tracks.isEmpty()) { aiContentIsOff(); return }
         play(tracks, if (shuffle) tracks.indices.random() else 0, source, if (shuffle) true else null)
     }
+
+    /** What the setting of [kind] says about shuffle: true or false, or null for a list without a kind, which leaves shuffle as it is. */
+    private fun shuffleOf(kind: ShuffleKind?): Boolean? = kind?.let { ui.value.settings.autoShuffle(it) }
+
+    /**
+     * Plays [list] from the Play button of a list of [kind]. With automatic shuffle on, it starts at a random song and shuffles the rest. Without it, the list
+     * plays in order from the first song and shuffle turns off, also when an earlier list left it on.
+     */
+    fun playCollection(list: List<Track>, kind: ShuffleKind?, source: String = "") {
+        if (shuffleOf(kind) == true) playTracks(list, true, source) else play(list, 0, source, shuffleOf(kind))
+    }
+
+    /**
+     * Plays [list] from the song at [index], which the listener tapped. With automatic shuffle on, that song plays first and the rest shuffles.
+     * Without it, the list plays in order from that song and shuffle turns off.
+     */
+    fun playFrom(list: List<Track>, index: Int, kind: ShuffleKind?, source: String = "") = play(list, index, source, shuffleOf(kind))
 
     /** Loads the playlists and folders inside a folder. The last result stays on screen until a new one arrives. */
     fun loadFolder(id: String = TidalClient.ROOT_FOLDER) = viewModelScope.launch {

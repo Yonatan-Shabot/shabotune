@@ -44,6 +44,8 @@ import androidx.work.WorkInfo
 import io.github.yyan115.opentune.BuildConfig
 import androidx.browser.customtabs.CustomTabsIntent
 import io.github.yyan115.opentune.core.*
+import io.github.yyan115.opentune.data.ShuffleKind
+import io.github.yyan115.opentune.data.autoShuffle
 
 @Composable
 fun ConnectCard(onLogin: () -> Unit) {
@@ -263,7 +265,7 @@ fun LibraryScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onNew
                     if (state.signedIn && !state.settings.offline) DownloadAllButton(tracks = { tracks }, onDownload = { vm.download(it) }, onTitle = true,
                         enabled = io.github.yyan115.opentune.data.BulkDownload.pending(tracks, state.settings.allowAiContent).isNotEmpty())
                 } }
-                items(tracks, key = Track::id) { track -> TrackRow(track, state.playback.track?.id == track.id, { vm.play(tracks, tracks.indexOf(track), savedTracks) }, { onMenu(track) }) }
+                items(tracks, key = Track::id) { track -> TrackRow(track, state.playback.track?.id == track.id, { vm.playFrom(tracks, tracks.indexOf(track), ShuffleKind.LIKED, savedTracks) }, { onMenu(track) }) }
                 if (tracks.isEmpty() && !state.syncing) item { EmptyState(OpenTuneIcons.FavoriteBorder, if (text.isBlank()) stringResource(R.string.library_no_saved) else stringResource(R.string.library_no_matches),
                     if (text.isBlank()) stringResource(R.string.library_no_saved_text) else stringResource(R.string.library_try_filter), if (state.signedIn || text.isNotBlank()) null else stringResource(R.string.action_connect_tidal), onLogin) }
             }
@@ -337,6 +339,8 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (track: Track, posi
     val release = state.detail ?: return
     val largeText = LocalDensity.current.fontScale > 1.3f
     val editable = vm.canEdit(release)
+    // The setting for automatic shuffle of this kind of list decides what Play and a tap on a song do.
+    val kind = when (release.type) { ReleaseType.ALBUM -> ShuffleKind.ALBUM; ReleaseType.PLAYLIST -> ShuffleKind.PLAYLIST; else -> null }
     // The screen is forgotten when the playlist closes, so the next visit starts without a query.
     var query by rememberSaveable { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -353,7 +357,7 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (track: Track, posi
                 LocalBadge(Modifier.padding(end = 8.dp))
                 Text(pluralStringResource(R.plurals.track_count, state.detailTracks.size, state.detailTracks.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else Text(release.artist, Modifier.padding(top = 6.dp).fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TrackListActions(onPlay = { vm.play(state.detailTracks, 0, release.title) }, onShuffle = { vm.playTracks(state.detailTracks, shuffle = true, source = release.title) },
+            TrackListActions(onPlay = { vm.playCollection(state.detailTracks, kind, release.title) }, onShuffle = { vm.playTracks(state.detailTracks, shuffle = true, source = release.title) },
                 modifier = Modifier.padding(top = 20.dp), enabled = state.detailTracks.isNotEmpty()) {
                 DownloadAllButton(tracks = { state.detailTracks }, onDownload = { vm.download(it) },
                     enabled = io.github.yyan115.opentune.data.BulkDownload.pending(state.detailTracks, state.settings.allowAiContent).isNotEmpty())
@@ -370,11 +374,12 @@ fun DetailScreen(state: AppState, vm: MainViewModel, onMenu: (track: Track, posi
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(OpenTuneIcons.Close, stringResource(R.string.library_filter_clear), Modifier.size(18.dp)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }))
         }
-        // A row keeps its position in the whole playlist, which is what play, the menu and the edits use. A song starts the whole playlist, not only the matches.
+        // A row keeps its position in the whole playlist, which is what play, the menu and the edits use. A song starts the whole playlist, not only the matches,
+        // and the setting for automatic shuffle of the kind of list decides whether the playlist then plays in order or shuffled.
         // The order of a playlist is not changed from a list that hides some of its songs.
         // The number of a row gives way to the cover, and the position of the row stays what it was.
         items(shown, key = { (position, track) -> "$position:${track.id}" }) { (position, track) -> TrackRow(track, state.playback.track?.id == track.id,
-            { vm.play(state.detailTracks, position, release.title) }, { onMenu(track, position, !searching) },
+            { vm.playFrom(state.detailTracks, position, kind, release.title) }, { onMenu(track, position, !searching) },
             position.takeUnless { state.settings.coversInPlaylists && release.type != ReleaseType.ALBUM }) }
         if (searching && shown.isEmpty()) item(key = "playlist-search-empty") {
             Text(stringResource(R.string.detail_search_empty), Modifier.padding(horizontal = 24.dp, vertical = 16.dp).testTag("playlist-search-empty"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -444,6 +449,9 @@ fun SettingsScreen(state: AppState, vm: MainViewModel, onLogin: () -> Unit, onOp
         }
         item { SectionTitle(stringResource(R.string.settings_general)) }
         item { SettingRow(OpenTuneIcons.Contrast, stringResource(R.string.settings_theme), stringResource(if (settings.theme == SYSTEM_THEME) R.string.theme_system else themeFor(settings.theme, false).nameRes), { onOpenPage(SettingsPage.Appearance) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
+        item { SettingRow(OpenTuneIcons.Shuffle, stringResource(R.string.settings_shuffle),
+            ShuffleKind.entries.filter { settings.autoShuffle(it) }.map { stringResource(it.label()) }.ifEmpty { listOf(stringResource(R.string.settings_off)) }.joinToString(", "),
+            { onOpenPage(SettingsPage.Shuffle) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
         if (hasOptionalPermissions()) item { SettingRow(OpenTuneIcons.Lock, stringResource(R.string.setup_title), stringResource(R.string.settings_permissions_text), onClick = { onOpenPage(SettingsPage.Permissions) }, trailing = { Icon(OpenTuneIcons.ChevronRight, null) }) }
         item { SwitchRow(OpenTuneIcons.Album, stringResource(R.string.settings_covers), settings.coversInPlaylists, { value -> vm.settings { it.copy(coversInPlaylists = value) } }, stringResource(R.string.settings_covers_text)) }
         item { SwitchRow(OpenTuneIcons.Refresh, stringResource(R.string.settings_updates), settings.checkUpdates, { value -> vm.settings { it.copy(checkUpdates = value) } }, stringResource(R.string.settings_updates_text)) }
