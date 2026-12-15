@@ -68,7 +68,7 @@ class ResolvingSource(private val app: OpenTuneApp, private val original: MediaI
     }
 
     override fun maybeThrowSourceInfoRefreshError() {
-        failure?.let { error -> if (app.sources.currentId.let { it == null || it == original.mediaId }) throw error }
+        failure?.let { throw it }
         super.maybeThrowSourceInfoRefreshError()
     }
 
