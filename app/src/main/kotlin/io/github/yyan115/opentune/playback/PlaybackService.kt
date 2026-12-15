@@ -108,6 +108,7 @@ class PlaybackService : MediaLibraryService() {
     private val backoff = RetryBackoff()
     // The tracks in a row that could not play and were skipped. A queue in which nothing plays, for example after the account signed out, does not run through.
     private var skipped = 0
+    private var lastSkipAt = 0L
     private val playbackPreferences by lazy { getSharedPreferences("playback", MODE_PRIVATE) }
     private var saveJob: Job? = null
     private var queueHeld = false
@@ -654,6 +655,8 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         private const val MAX_SKIPPED = 5
+        /** Songs that were skipped further apart than this are not "in a row". A new queue then starts with a count of zero. */
+        private const val SKIP_CHAIN_MS = 15_000L
 
         /** How often the service prepared the player again after a failure, for tests and reports. */
         @Volatile var retries = 0
@@ -690,11 +693,16 @@ class PlaybackService : MediaLibraryService() {
 
     /** A track that cannot play, such as one that was removed, is skipped, so that the queue goes on with the next track. */
     private fun skipUnplayable() {
+        // The count only went back to zero when a song played. A queue that ended with songs that could not play left it at the limit, and the next queue,
+        // whose first song could not play either, then stopped at once instead of skipping.
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastSkipAt > SKIP_CHAIN_MS) skipped = 0
         if (!player.hasNextMediaItem() || skipped >= MAX_SKIPPED) {
             app.debugLog.add(Category.PLAYER, if (skipped >= MAX_SKIPPED) "stopping: $skipped songs in a row could not play" else "stopping: no song after this one")
             return
         }
         skipped++
+        lastSkipAt = now
         app.debugLog.add(Category.PLAYER, "going to the next song, $skipped skipped in a row")
         android.util.Log.i("OpenTune", "Skipping a track that cannot play ($skipped in a row)")
         player.seekToNextMediaItem()
