@@ -33,6 +33,7 @@ class BackupManager(private val app: OpenTuneApp) {
                 put("visualizer", settings.visualizer); put("checkUpdates", settings.checkUpdates); put("coversInPlaylists", settings.coversInPlaylists)
                 put("shufflePlaylists", settings.shufflePlaylists); put("shuffleAlbums", settings.shuffleAlbums); put("shuffleArtists", settings.shuffleArtists)
                 put("shuffleLiked", settings.shuffleLiked); put("shuffleDevice", settings.shuffleDevice); put("unshuffleInPlace", settings.unshuffleInPlace)
+                put("localFallback", settings.localFallback); put("localFallbackOffline", settings.localFallbackOffline)
             })
             put("playlists", JSONArray().apply {
                 app.library.playlists().forEach { playlist ->
@@ -77,6 +78,8 @@ class BackupManager(private val app: OpenTuneApp) {
                     shufflePlaylists = values.optBoolean("shufflePlaylists", current.shufflePlaylists), shuffleAlbums = values.optBoolean("shuffleAlbums", current.shuffleAlbums),
                     shuffleArtists = values.optBoolean("shuffleArtists", current.shuffleArtists), shuffleLiked = values.optBoolean("shuffleLiked", current.shuffleLiked),
                     shuffleDevice = values.optBoolean("shuffleDevice", current.shuffleDevice), unshuffleInPlace = values.optBoolean("unshuffleInPlace", current.unshuffleInPlace),
+                    localFallback = values.optBoolean("localFallback", current.localFallback),
+                    localFallbackOffline = values.optBoolean("localFallbackOffline", current.localFallbackOffline),
                 )
             }
         }

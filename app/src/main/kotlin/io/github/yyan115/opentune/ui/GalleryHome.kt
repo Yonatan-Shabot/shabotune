@@ -35,7 +35,8 @@ import io.github.yyan115.opentune.data.ShuffleKind
 @Composable
 fun ListenScreen(state: AppState, vm: MainViewModel, onImport: () -> Unit, onLogin: () -> Unit,
     onLibrary: (Int) -> Unit, onDevice: () -> Unit, onMenu: (Track) -> Unit, onPlayer: () -> Unit) {
-    fun available(track: Track) = track.onDevice || state.local.any { it.id == track.id }
+    val copies = rememberOfflineCopies(state)
+    fun available(track: Track) = track.onDevice || state.local.any { it.id == track.id } || copies.covers(track)
     val recent = if (state.settings.offline) state.recent.filter(::available) else state.recent
     val current = state.playingTrack?.takeIf { !state.settings.offline || available(it) }
     // The card continues with the last track that may play. A track that TIDAL marks as AI-generated is passed over while AI content is not allowed.
@@ -146,7 +147,7 @@ private fun ListeningArtwork(track: Track, quality: String, modifier: Modifier, 
         if (quality.isNotBlank()) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),
             color = androidx.compose.ui.graphics.Color(0xE0121213), shape = RoundedCornerShape(3.dp)) {
             val readout = SourceReadout.from(quality)
-            Text(listOfNotNull(readout.codec.ifBlank { null }, readout.bitsText(), readout.rateText()).joinToString(" · "), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Text(listOfNotNull(if (readout.localCopy) stringResource(R.string.source_local_copy) else null, readout.codec.ifBlank { null }, readout.bitsText(), readout.rateText()).joinToString(" · "), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 fontFamily = AppFonts.body, fontSize = 9.sp, lineHeight = 14.sp, color = androidx.compose.ui.graphics.Color(0xFFF1EBDD))
         }
     }
