@@ -30,6 +30,7 @@ class ResolvingSource(private val app: OpenTuneApp, private val original: MediaI
     private val loadPolicy: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy? = null) : CompositeMediaSource<Unit>() {
     private var child: MediaSource? = null
     private var failure: IOException? = null
+    private var lastAnswer = ""
     private var scope: CoroutineScope? = null
     override fun getMediaItem(): MediaItem = original
 
@@ -68,7 +69,14 @@ class ResolvingSource(private val app: OpenTuneApp, private val original: MediaI
     }
 
     override fun maybeThrowSourceInfoRefreshError() {
-        failure?.let { error -> if (app.sources.currentId.let { it == null || it == original.mediaId }) throw error }
+        failure?.let { error ->
+            val current = app.sources.currentId
+            val fails = current == null || current == original.mediaId
+            // One line each time the answer changes, so that the log of a run shows which item failed the player and which song was current.
+            val answer = "${original.mediaId} current=$current throws=$fails"
+            if (answer != lastAnswer) { lastAnswer = answer; android.util.Log.i("OpenTune", "unresolved item: $answer") }
+            if (fails) throw error
+        }
         super.maybeThrowSourceInfoRefreshError()
     }
 
