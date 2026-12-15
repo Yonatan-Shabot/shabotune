@@ -181,7 +181,6 @@ class PlaybackService : MediaLibraryService() {
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 app.sources.currentId = mediaItem?.mediaId
-                android.util.Log.i("OpenTune", "now at ${mediaItem?.mediaId}, index ${player.currentMediaItemIndex}, reason $reason")
                 backoff.reset()
                 finishListening()
                 val track = mediaItem?.let(::trackOf)
@@ -699,7 +698,6 @@ class PlaybackService : MediaLibraryService() {
         skipped++
         // The song that failed keeps its failure while the queue is prepared again, and it must not fail the song that plays next.
         app.sources.currentId = player.getMediaItemAt(player.nextMediaItemIndex).mediaId
-        android.util.Log.i("OpenTune", "skip: index ${player.currentMediaItemIndex}, next ${app.sources.currentId}")
         app.debugLog.add(Category.PLAYER, "going to the next song, $skipped skipped in a row")
         android.util.Log.i("OpenTune", "Skipping a track that cannot play ($skipped in a row)")
         player.seekToNextMediaItem()
