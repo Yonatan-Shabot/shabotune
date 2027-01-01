@@ -4,6 +4,7 @@ import io.github.yyan115.opentune.data.DebugLog
 import io.github.yyan115.opentune.data.DebugReport
 import io.github.yyan115.opentune.core.ServiceException
 import io.github.yyan115.opentune.core.Problem
+import io.github.yyan115.opentune.core.LocalCopy
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -72,13 +73,40 @@ class AudioSources(private val app: OpenTuneApp) {
             note(DebugLog.Category.AUDIO, "the downloaded file of ${DebugLog.SONG} is gone, so it streams")
             app.library.removeLocal(saved.id)
         }
-        if (app.settings.state.value.offline) throw ServiceException(0, "This track is not available offline. Download it first.", Problem.NOT_AVAILABLE_OFFLINE)
         val settings = app.settings.state.value
+        if (settings.offline) {
+            // TIDAL cannot be asked while offline, so any song without a download may play from the listener's own file, when they allow it.
+            if (settings.ownFilesOffline && !saved.isFile) LocalCopy.find(saved, app.library.localTracks())?.let { file ->
+                note(DebugLog.Category.AUDIO, "${DebugLog.SONG} has no download and the app is offline, so a file of the device with its title, artist and album plays in its place")
+                return localCopy(track, file)
+            }
+            throw ServiceException(0, "This track is not available offline. Download it first.", Problem.NOT_AVAILABLE_OFFLINE)
+        }
         val wifi = wifi()
         val wanted = if (wifi) settings.quality else settings.mobileQuality
-        val stream = app.tidal.stream(track.id, wanted)
+        val stream = try { app.tidal.stream(track.id, wanted) } catch (error: ServiceException) {
+            // A song that TIDAL will not play, such as one that is not offered in the country of the account, may play from the listener's own file.
+            // Without a file, or for a failure that passes by, the error goes on as before: the song is skipped, or the stream is asked for again.
+            if (!settings.localFallback || !LocalCopy.replaces(error)) throw error
+            val file = LocalCopy.find(saved, app.library.localTracks())
+                ?: run { note(DebugLog.Category.AUDIO, "${DebugLog.SONG} is not available on TIDAL, and no file of the device has its title, artist and album"); throw error }
+            note(DebugLog.Category.AUDIO, "${DebugLog.SONG} is not available on TIDAL, so a file of the device with its title, artist and album plays in its place")
+            return localCopy(track, file)
+        }
         note(DebugLog.Category.TIDAL, "stream of ${DebugLog.SONG}: asked ${DebugReport.quality(wanted)} (${if (wifi) "Wi-Fi" else "mobile"} setting), got ${stream.qualityLabel}")
         return item(track, stream)
+    }
+
+    /**
+     * The item of [track] with the audio of [file], the listener's own copy of it. The item keeps the TIDAL track, so its place in the queue, its marks
+     * and the history stay as they are. The quality label carries the mark of a local copy before the format of the file.
+     */
+    private fun localCopy(track: Track, file: Track): MediaItem {
+        val label = LocalCopy.label(file.quality)
+        qualities[track.id] = label
+        // The gain that TIDAL measured belongs to its own master, not to the file.
+        gains.remove(track.id)
+        return metadata(track).setUri(requireNotNull(file.localUri)).setTag(label).build()
     }
 
     fun item(track: Track, stream: StreamInfo): MediaItem {

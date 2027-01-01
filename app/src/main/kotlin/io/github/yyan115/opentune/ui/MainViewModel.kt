@@ -471,7 +471,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         val cached = app.library.cache(account, "release:${release.type}:${release.id}")?.let { runCatching { JsonCodec.decodeTracks(it) }.getOrNull() }
                         val saved = app.library.localTracks()
                         val byId = saved.associateBy(Track::id)
-                        cached?.mapNotNull { byId[it.id] } ?: saved.filter { release.type == ReleaseType.ALBUM && it.albumId == release.id }
+                        // A song without a download stays in the list when the listener's own file of it plays in its place while offline.
+                        val copies = if (ui.value.settings.ownFilesOffline) LocalCopy.index(saved) else null
+                        cached?.mapNotNull { byId[it.id] ?: it.takeIf { copies?.find(it) != null } } ?: saved.filter { release.type == ReleaseType.ALBUM && it.albumId == release.id }
                     }
                     else -> app.tidal.allTracks(release).also { tracks ->
                         withContext(Dispatchers.IO) { app.library.cache(account, "release:${release.type}:${release.id}", JsonCodec.encodeTracks(tracks)) }

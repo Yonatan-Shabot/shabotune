@@ -2,7 +2,9 @@ package io.github.yyan115.opentune
 
 import io.github.yyan115.opentune.ui.SourceReadout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The audio details read the label of a stream into a codec, a bit depth, a rate and a bitrate. A song of lower quality shows its real format. */
@@ -31,5 +33,23 @@ class SourceReadoutTest {
     @Test fun anEmptyLabelReadsAsNothing() {
         val readout = SourceReadout.from("")
         assertEquals("", readout.codec); assertNull(readout.bits); assertNull(readout.sampleRate); assertNull(readout.bitrate)
+        assertFalse(readout.localCopy)
+    }
+
+    @Test fun aLocalCopyIsMarkedAndShowsTheFormatOfTheFile() {
+        val readout = SourceReadout.from("LOCAL · FLAC · 24-bit · 96.0 kHz")
+        assertTrue(readout.localCopy)
+        assertEquals("FLAC", readout.codec); assertEquals("24", readout.bits); assertEquals("96.0", readout.sampleRate)
+    }
+
+    @Test fun aLocalCopyOfAFileWithoutAFormatHasNoCodec() {
+        val readout = SourceReadout.from("LOCAL")
+        assertTrue(readout.localCopy)
+        assertEquals("", readout.codec); assertNull(readout.bits); assertNull(readout.sampleRate)
+    }
+
+    @Test fun aStreamIsNotALocalCopy() {
+        assertFalse(SourceReadout.from("FLAC · 24-bit · 96.0 kHz").localCopy)
+        assertFalse(SourceReadout.from("MP4A.40.2").localCopy)
     }
 }

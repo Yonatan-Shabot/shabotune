@@ -31,16 +31,21 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-/** The parts of a source format such as "FLAC · 24-bit · 96.0 kHz · 2304 kbps". Numbers have no units, so they can be formatted for any language. */
-data class SourceReadout(val codec: String, val bits: String?, val sampleRate: String?, val bitrate: String? = null) {
+/**
+ * The parts of a source format such as "FLAC · 24-bit · 96.0 kHz · 2304 kbps". Numbers have no units, so they can be formatted for any language.
+ * [localCopy] is a song that TIDAL would not play, which plays from the listener's own file. The other parts are the format of that file.
+ */
+data class SourceReadout(val codec: String, val bits: String?, val sampleRate: String?, val bitrate: String? = null, val localCopy: Boolean = false) {
     companion object {
         fun from(label: String): SourceReadout {
-            val raw = label.substringBefore(" · ").trim()
+            val localCopy = io.github.yyan115.opentune.core.LocalCopy.isLocalCopy(label)
+            val format = io.github.yyan115.opentune.core.LocalCopy.fileLabel(label)
+            val raw = format.substringBefore(" · ").trim()
             val codec = when { raw.startsWith("MP4A", true) -> "AAC"; raw.isBlank() -> ""; else -> raw.uppercase() }
-            val bits = Regex("(\\d+)-bit").find(label)?.groupValues?.get(1)
-            val rate = Regex("([\\d.]+) kHz").find(label)?.groupValues?.get(1)
-            val bitrate = Regex("(\\d+) kbps").find(label)?.groupValues?.get(1)
-            return SourceReadout(codec, bits, rate, bitrate)
+            val bits = Regex("(\\d+)-bit").find(format)?.groupValues?.get(1)
+            val rate = Regex("([\\d.]+) kHz").find(format)?.groupValues?.get(1)
+            val bitrate = Regex("(\\d+) kbps").find(format)?.groupValues?.get(1)
+            return SourceReadout(codec, bits, rate, bitrate, localCopy)
         }
     }
 }
@@ -86,7 +91,7 @@ fun SourceDetailsSheet(label: String, track: Track?, vm: MainViewModel?, path: P
             // The sheet closes by a drag down, by Back and by a tap outside, as the credits do, so it has no button for it.
             Text(stringResource(R.string.source_title), Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineMedium)
             val rows = buildList {
-                if (track != null) add(Triple("source-origin", stringResource(R.string.source_origin), stringResource(when { track.isFile -> R.string.source_origin_file; track.onDevice -> R.string.source_origin_download; else -> R.string.source_origin_stream })))
+                if (track != null) add(Triple("source-origin", stringResource(R.string.source_origin), stringResource(when { source.localCopy -> R.string.source_origin_local_copy; track.isFile -> R.string.source_origin_file; track.onDevice -> R.string.source_origin_download; else -> R.string.source_origin_stream })))
                 add(Triple("source-codec", stringResource(R.string.source_codec), source.codec.ifBlank { notReported }))
                 if (source.bits != null || source.bitrate == null || track?.isFile != true) add(Triple("source-bits", stringResource(R.string.source_bit_depth), source.bitsText() ?: notReported))
                 add(Triple("source-rate", stringResource(R.string.source_sample_rate), source.rateText() ?: notReported))

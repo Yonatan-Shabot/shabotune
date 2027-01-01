@@ -85,6 +85,8 @@ object ScreenCatalog {
             add(ScreenCase("CreditsSheet", name) { CreditsSheet(ui, {}, {}) })
         for ((name, track) in listOf("streamed" to Fixtures.track(1), "downloaded" to Fixtures.track(2, onDevice = true), "file" to Fixtures.track(3, file = true)))
             add(ScreenCase("SourceDetailsSheet", name) { vm -> SourceDetailsSheet(track.quality.orEmpty(), track, vm) {} })
+        // A song that TIDAL would not play, which plays from the listener's own file. The origin line is the longest of the sheet and must fit.
+        add(ScreenCase("SourceDetailsSheet", "local copy") { vm -> SourceDetailsSheet("LOCAL · FLAC · 24-bit · 96 kHz", Fixtures.track(4), vm) {} })
         // A phone that failed the check of the 24-bit output says so in the sheet, and the line must fit on every screen.
         add(ScreenCase("SourceDetailsSheet", "24-bit not supported") { vm ->
             val before = androidx.compose.runtime.remember { OutputPolicy.state }
